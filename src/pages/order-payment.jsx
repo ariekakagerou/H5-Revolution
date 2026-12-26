@@ -1,37 +1,36 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
-import { 
-  FaClock, 
-  FaCopy, 
-  FaCheckCircle, 
-  FaQrcode, 
-  FaUniversity, 
-  FaShieldAlt, 
-  FaChevronRight, 
-  FaChevronDown, 
-  FaChevronUp, 
-  FaExclamationTriangle, 
+import {
+  FaClock,
+  FaCopy,
+  FaCheckCircle,
+  FaQrcode,
+  FaUniversity,
+  FaChevronRight,
+  FaChevronDown,
+  FaChevronUp,
   FaArrowLeft,
   FaCheck,
-  FaWallet,
-  FaCreditCard,
-  FaDownload,
-  FaShareAlt,
-  FaTruck
 } from "react-icons/fa";
 import SEO from "../components/SEO";
 import { useCart } from "../contexts/CartContext";
+import { useAppData } from "../contexts/AppDataContext";
+import { PRODUCTS } from "../data/idolData";
+import { ProductThumb } from "../components/MerchArtwork";
+import { QrMatrix } from "../components/QrMatrix";
 
 const OrderPayment = () => {
   const { orderId: paramOrderId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { clearCart } = useCart();
+  const { orders, markOrderPaid } = useAppData();
 
-  // Load order data from state or localStorage or mock
-  const [order, setOrder] = useState(() => {
-    if (location.state?.order) {
-      return location.state.order;
+  const [order] = useState(() => {
+    if (location.state?.order) return location.state.order;
+    if (paramOrderId) {
+      const matched = orders.find((o) => o.orderId === paramOrderId);
+      if (matched) return matched;
     }
     const saved = localStorage.getItem("h5-current-order");
     if (saved) {
@@ -41,51 +40,25 @@ const OrderPayment = () => {
         console.error(e);
       }
     }
-    // Fallback demo order
     return {
       orderId: paramOrderId || "H5-839201",
       orderDate: new Date().toISOString(),
-      items: [
-        {
-          id: 1,
-          name: "H5-Revolution Official Lightstick v2",
-          price: "$45.00",
-          quantity: 1,
-          image: "https://placehold.co/400x400/180a36/ec4899?text=Lightstick"
-        }
-      ],
+      items: [{ ...PRODUCTS[0], quantity: 1 }],
       shippingAddress: {
         name: "Reza Pratama",
         phone: "081298765432",
         address: "Jl. Sudirman No. 45, Apartemen Senayan City",
         city: "Jakarta Pusat, DKI Jakarta",
-        postalCode: "10270"
+        postalCode: "10270",
       },
-      courier: {
-        name: "Idol Express Priority",
-        etd: "1 - 2 Hari",
-        price: 8.00
-      },
-      paymentMethod: {
-        id: "qris",
-        name: "QRIS Instant Pay",
-        category: "Instant QR",
-        fee: 0
-      },
-      pricing: {
-        subtotal: 45.00,
-        shipping: 8.00,
-        discount: 6.75,
-        insurance: 1.00,
-        paymentFee: 0,
-        total: 47.25
-      },
+      courier: { name: "Idol Express Priority", etd: "1 - 2 Hari", price: 8.0 },
+      paymentMethod: { id: "qris", name: "QRIS Instant Pay", category: "Instant QR", fee: 0 },
+      pricing: { subtotal: 45.0, shipping: 8.0, discount: 6.75, insurance: 1.0, paymentFee: 0, total: 47.25 },
       status: "WAITING_PAYMENT",
-      trackingNumber: "H5EX8930192834ID"
+      trackingNumber: "H5EX8930192834ID",
     };
   });
 
-  // Countdown timer: 23 hours, 59 mins, 59 secs
   const [timeLeft, setTimeLeft] = useState(24 * 3600 - 15);
   const [copiedField, setCopiedField] = useState(null);
   const [isSimulating, setIsSimulating] = useState(false);
@@ -94,7 +67,7 @@ const OrderPayment = () => {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -107,379 +80,253 @@ const OrderPayment = () => {
   };
 
   const handleCopy = (text, fieldName) => {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text);
     setCopiedField(fieldName);
     setTimeout(() => setCopiedField(null), 2500);
   };
 
-  const virtualAccountNumber = "88019" + (order.orderId ? order.orderId.replace(/\D/g, "").padStart(8, "0") : "83920194");
+  const virtualAccountNumber =
+    "88019" + (order.orderId ? order.orderId.replace(/\D/g, "").padStart(8, "0") : "83920194");
 
-  // Simulate payment completion
   const handleSimulatePaymentSuccess = () => {
     setIsSimulating(true);
-
     setTimeout(() => {
-      const updatedOrder = {
+      const updatedOrder = markOrderPaid(order) || {
         ...order,
         status: "PAID",
-        paidAt: new Date().toISOString()
+        paidAt: new Date().toISOString(),
       };
-
-      // Save updated order
       localStorage.setItem("h5-current-order", JSON.stringify(updatedOrder));
-      
-      // Update order in history list
-      try {
-        const history = JSON.parse(localStorage.getItem("h5-order-history") || "[]");
-        const newHist = history.map(item => item.orderId === updatedOrder.orderId ? updatedOrder : item);
-        localStorage.setItem("h5-order-history", JSON.stringify(newHist));
-      } catch (e) {
-        console.error(e);
-      }
-
-      // Empty cart upon successful payment
       clearCart();
-
-      // Navigate to order shipping tracking
       navigate(`/order-shipping/${updatedOrder.orderId}`, { state: { order: updatedOrder } });
-    }, 1500);
+    }, 1200);
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0518] text-white pt-24 pb-20 font-inter relative overflow-hidden">
-      <SEO title={`Pembayaran Pesanan #${order.orderId}`} description="Instruksi dan verifikasi pembayaran pesanan merchandise resmi H5-Revolution." />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 pt-24 pb-20 font-inter">
+      <SEO title={`Pembayaran #${order.orderId}`} description="Instruksi pembayaran pesanan resmi H5-Revolution." />
 
-      {/* Ambient background glows */}
-      <div className="absolute top-10 right-1/4 w-[450px] h-[450px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 left-10 w-[450px] h-[450px] bg-pink-600/10 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-
-        {/* Stepper Wizard Indicator */}
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-pink-900/30">
-          <Link to="/checkout" className="flex items-center gap-2 text-xs font-mono text-white/50 hover:text-pink-400 transition-colors">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        {/* Stepper */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+          <Link to="/checkout" className="flex items-center gap-2 text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
             <FaArrowLeft size={10} /> Kembali ke Checkout
           </Link>
-          <div className="flex items-center gap-2 bg-[#120826] border border-pink-900/40 px-3 py-1.5 rounded-full text-xs">
-            <span className="text-white/40 font-mono hidden sm:inline">1. Keranjang</span>
-            <FaChevronRight size={10} className="text-white/20 hidden sm:inline" />
-            <span className="text-white/40 font-mono">2. Checkout</span>
-            <FaChevronRight size={10} className="text-white/20" />
-            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-[11px] shadow-sm">
+          <div className="flex items-center gap-2 bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 rounded-full text-xs">
+            <span className="text-zinc-400 font-mono">2. Checkout</span>
+            <FaChevronRight size={9} className="text-zinc-400" />
+            <span className="px-2.5 py-0.5 rounded-full bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 font-black text-[11px]">
               3. Pembayaran
             </span>
-            <FaChevronRight size={10} className="text-white/20" />
-            <span className="text-white/40 font-mono">4. Pengiriman</span>
+            <FaChevronRight size={9} className="text-zinc-400" />
+            <span className="text-zinc-400 font-mono">4. Pengiriman</span>
           </div>
         </div>
 
-        {/* Header Alert: Countdown Timer */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-[#180d2c]/80 to-pink-950/40 border border-amber-500/30 backdrop-blur-xl mb-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Countdown Banner */}
+        <div className="p-5 rounded-2xl bg-amber-50 dark:bg-amber-400/10 border border-amber-200 dark:border-amber-400/30 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-center sm:text-left">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
-              <FaClock size={18} className="animate-spin-slow" />
+            <div className="w-10 h-10 rounded-xl bg-amber-400 text-zinc-950 flex items-center justify-center shrink-0">
+              <FaClock size={16} />
             </div>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold block">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 dark:text-amber-300 font-bold block">
                 MENUNGGU PEMBAYARAN
               </span>
-              <p className="text-xs text-white/70">
-                Selesaikan pembayaran sebelum batas waktu berakhir agar pesanan tidak dibatalkan otomatis.
+              <p className="text-xs text-zinc-700 dark:text-zinc-300">
+                Selesaikan transaksi sebelum batas waktu agar pesanan tidak kedaluwarsa.
               </p>
             </div>
           </div>
 
-          <div className="text-center sm:text-right shrink-0 bg-white/5 border border-white/10 px-4 py-2 rounded-xl">
-            <span className="text-[10px] font-mono text-white/40 uppercase block">Sisa Waktu</span>
-            <span className="font-mono font-black text-xl text-amber-400 tracking-wider">
+          <div className="bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-700 px-4 py-2 rounded-xl text-center shrink-0">
+            <span className="text-[10px] font-mono text-zinc-400 uppercase block">Sisa Waktu</span>
+            <span className="font-mono font-black text-xl text-amber-600 dark:text-amber-400">
               {formatTimer(timeLeft)}
             </span>
           </div>
         </div>
 
-        {/* ─── Main Payment Card ──────────────────────────────── */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-2xl space-y-6">
-
-          {/* Order ID & Total Amount Highlight */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-white/10">
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider block mb-1">
-                Nomor Pesanan
-              </span>
+        {/* Main Card */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-zinc-100 dark:border-zinc-800">
+            <div className="p-4 rounded-2xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Nomor Pesanan</span>
               <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-base text-white">{order.orderId}</span>
+                <span className="font-mono font-bold text-base">{order.orderId}</span>
                 <button
                   onClick={() => handleCopy(order.orderId, "orderId")}
-                  className="px-2.5 py-1 rounded bg-white/5 hover:bg-pink-500/20 text-white/60 hover:text-pink-400 border border-white/10 text-xs font-mono flex items-center gap-1 transition-all"
+                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono flex items-center gap-1 cursor-pointer"
                 >
-                  {copiedField === "orderId" ? <FaCheck size={10} className="text-emerald-400" /> : <FaCopy size={10} />}
-                  <span>{copiedField === "orderId" ? "Tersalin!" : "Salin"}</span>
+                  {copiedField === "orderId" ? <FaCheck size={10} className="text-emerald-500" /> : <FaCopy size={10} />}
+                  <span>{copiedField === "orderId" ? "Tersalin" : "Salin"}</span>
                 </button>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-pink-950/30 to-purple-950/30 border border-pink-500/20">
-              <span className="text-[10px] font-mono text-pink-300 uppercase tracking-wider block mb-1">
+            <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-400/10 border border-amber-200 dark:border-amber-400/30">
+              <span className="text-[10px] font-mono text-amber-700 dark:text-amber-300 uppercase block mb-1">
                 Total Pembayaran
               </span>
               <div className="flex items-center justify-between">
-                <span className="font-mono font-black text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-400">
+                <span className="font-mono font-black text-2xl text-zinc-950 dark:text-amber-400">
                   ${order.pricing?.total?.toFixed(2) || "47.25"}
                 </span>
                 <button
                   onClick={() => handleCopy(order.pricing?.total?.toFixed(2) || "47.25", "total")}
-                  className="px-2.5 py-1 rounded bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border border-pink-500/40 text-xs font-mono flex items-center gap-1 transition-all"
+                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-300 dark:border-amber-500/40 text-xs font-mono flex items-center gap-1 cursor-pointer"
                 >
-                  {copiedField === "total" ? <FaCheck size={10} className="text-emerald-400" /> : <FaCopy size={10} />}
-                  <span>{copiedField === "total" ? "Tersalin!" : "Salin"}</span>
+                  {copiedField === "total" ? <FaCheck size={10} className="text-emerald-500" /> : <FaCopy size={10} />}
+                  <span>{copiedField === "total" ? "Tersalin" : "Salin"}</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Payment Method Details */}
           {order.paymentMethod?.id === "qris" ? (
-            /* QRIS UI */
             <div className="text-center py-2 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-400 text-xs font-mono font-bold">
-                <FaQrcode size={12} /> SCAN QRIS STANDAR PEMBAYARAN NASIONAL
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold">
+                <FaQrcode size={12} className="text-amber-500" /> QRIS STANDAR NASIONAL
               </div>
 
-              {/* Dynamic QR Box */}
-              <div className="relative mx-auto w-64 h-64 bg-white p-4 rounded-2xl shadow-2xl flex flex-col items-center justify-center border-4 border-pink-500/40 group">
-                {/* Scanner Laser effect */}
-                <div className="absolute inset-x-4 top-4 h-0.5 bg-pink-500 shadow-[0_0_8px_#ec4899] animate-pulse pointer-events-none" />
-
-                {/* Mock SVG QR Code */}
-                <svg className="w-full h-full text-gray-900" viewBox="0 0 100 100" fill="currentColor">
-                  {/* Outer corner 1 */}
-                  <rect x="5" y="5" width="25" height="25" fill="#111" rx="2" />
-                  <rect x="9" y="9" width="17" height="17" fill="#fff" />
-                  <rect x="13" y="13" width="9" height="9" fill="#111" />
-                  {/* Outer corner 2 */}
-                  <rect x="70" y="5" width="25" height="25" fill="#111" rx="2" />
-                  <rect x="74" y="9" width="17" height="17" fill="#fff" />
-                  <rect x="78" y="13" width="9" height="9" fill="#111" />
-                  {/* Outer corner 3 */}
-                  <rect x="5" y="70" width="25" height="25" fill="#111" rx="2" />
-                  <rect x="9" y="74" width="17" height="17" fill="#fff" />
-                  <rect x="13" y="78" width="9" height="9" fill="#111" />
-                  {/* Data patterns */}
-                  <rect x="35" y="8" width="8" height="8" fill="#ec4899" />
-                  <rect x="47" y="12" width="6" height="10" fill="#111" />
-                  <rect x="57" y="6" width="7" height="8" fill="#111" />
-                  <rect x="8" y="36" width="10" height="7" fill="#111" />
-                  <rect x="22" y="40" width="8" height="6" fill="#111" />
-                  <rect x="36" y="32" width="14" height="14" fill="#111" rx="2" />
-                  <rect x="55" y="35" width="12" height="6" fill="#ec4899" />
-                  <rect x="72" y="36" width="8" height="8" fill="#111" />
-                  <rect x="85" y="42" width="8" height="10" fill="#111" />
-                  <rect x="35" y="55" width="10" height="12" fill="#111" />
-                  <rect x="52" y="50" width="16" height="12" fill="#111" />
-                  <rect x="72" y="55" width="10" height="8" fill="#111" />
-                  <rect x="36" y="75" width="8" height="16" fill="#111" />
-                  <rect x="50" y="72" width="12" height="8" fill="#111" />
-                  <rect x="68" y="74" width="18" height="8" fill="#111" />
-                  <rect x="52" y="86" width="14" height="8" fill="#ec4899" />
-                  {/* Center badge */}
-                  <circle cx="50" cy="50" r="10" fill="#180a36" />
-                  <text x="50" y="53" textAnchor="middle" fill="#ec4899" fontSize="6" fontWeight="bold">H5</text>
-                </svg>
-
-                <div className="absolute -bottom-3 bg-pink-600 text-white font-mono text-[9px] px-3 py-0.5 rounded-full font-bold shadow-md">
-                  NMID: ID102938472910
-                </div>
+              <div className="mx-auto w-56 h-56 bg-white p-4 rounded-2xl shadow-md border border-zinc-200 flex items-center justify-center">
+                <QrMatrix value={`H5-PAY-${order.orderId}-${order.pricing?.total}`} className="w-full h-full" />
               </div>
 
-              <p className="text-xs text-white/60 max-w-sm mx-auto">
-                Buka aplikasi BCA Mobile, GoPay, OVO, ShopeePay, atau Dana Anda. Pilih menu <strong>Scan QR</strong> dan arahkan kamera ke kode di atas.
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
+                Scan kode QRIS di atas melalui aplikasi mobile banking atau e-wallet (GoPay, OVO, Dana, ShopeePay).
               </p>
             </div>
           ) : (
-            /* Virtual Account UI */
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-white/5">
+            <div className="p-5 rounded-2xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
-                  <FaUniversity className="text-pink-400" size={16} />
-                  <span className="font-bold text-sm text-white">
-                    {order.paymentMethod?.name || "BCA Virtual Account"}
-                  </span>
+                  <FaUniversity className="text-amber-500" size={16} />
+                  <span className="font-bold text-sm">{order.paymentMethod?.name || "Virtual Account"}</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
-                  VERIFIKASI OTOMATIS
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  AUTO VERIFY
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] font-mono text-white/40 uppercase block mb-1">
-                  Nomor Virtual Account
-                </span>
-                <div className="flex items-center justify-between bg-black/40 p-3.5 rounded-xl border border-white/10">
-                  <span className="font-mono font-black text-lg sm:text-xl text-pink-400 tracking-wider">
-                    {virtualAccountNumber}
-                  </span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Nomor Virtual Account</span>
+                <div className="flex items-center justify-between bg-white dark:bg-zinc-950 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                  <span className="font-mono font-black text-lg tracking-wider">{virtualAccountNumber}</span>
                   <button
                     onClick={() => handleCopy(virtualAccountNumber, "va")}
-                    className="px-3 py-1.5 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border border-pink-500/40 text-xs font-mono flex items-center gap-1.5 transition-all"
+                    className="px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
                   >
-                    {copiedField === "va" ? <FaCheck size={11} className="text-emerald-400" /> : <FaCopy size={11} />}
-                    <span>{copiedField === "va" ? "Tersalin!" : "Salin VA"}</span>
+                    {copiedField === "va" ? <FaCheck size={10} /> : <FaCopy size={10} />}
+                    <span>{copiedField === "va" ? "Tersalin" : "Salin VA"}</span>
                   </button>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-white/60 pt-1">
-                <span>Nama Penerima:</span>
-                <span className="font-bold text-white">H5-REVOLUTION OFFICIAL STORE</span>
               </div>
             </div>
           )}
 
-          {/* Interactive Simulator Button (Testing / Real-time trigger) */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-emerald-950/40 border border-emerald-500/30 space-y-3">
+          {/* Simulator Action */}
+          <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
-                  Simulator Verifikasi Pembayaran
-                </span>
-              </div>
-              <span className="text-[10px] font-mono text-emerald-400/80">Mode Demo Fans</span>
+              <span className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 uppercase">
+                Verifikasi Pembayaran Demo
+              </span>
+              <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400">Simulasi Instan</span>
             </div>
-            <p className="text-xs text-emerald-200/70">
-              Klik tombol di bawah ini untuk mensimulasikan pelunasan tagihan secara instan dan melihat update status pengiriman paket pesanan Anda.
-            </p>
             <button
               onClick={handleSimulatePaymentSuccess}
               disabled={isSimulating}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSimulating ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Memverifikasi Pembayaran...</span>
-                </>
+                <span>Memverifikasi Pembayaran...</span>
               ) : (
                 <>
                   <FaCheckCircle size={14} />
-                  <span>Simulasi Bayar Sekarang (Lanjut ke Pengiriman)</span>
-                  <FaChevronRight size={11} />
+                  <span>Konfirmasi Pembayaran &amp; Lacak Pengiriman</span>
+                  <FaChevronRight size={10} />
                 </>
               )}
             </button>
           </div>
 
-          {/* Payment Instructions Accordion */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white/80 font-mono">
-                Petunjuk Pembayaran
-              </h3>
+          {/* Instructions */}
+          <div>
+            <div className="flex gap-2 mb-3 border-b border-zinc-200 dark:border-zinc-800 pb-2">
+              {[
+                { id: "m-banking", label: "Mobile Banking" },
+                { id: "atm", label: "ATM" },
+                { id: "i-banking", label: "Internet Banking" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveInstructionTab(t.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    activeInstructionTab === t.id
+                      ? "bg-zinc-950 text-amber-400 dark:bg-amber-400 dark:text-zinc-950"
+                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
-
-            <div className="flex gap-2 mb-3 border-b border-white/10 pb-2">
-              <button
-                onClick={() => setActiveInstructionTab("m-banking")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeInstructionTab === "m-banking" 
-                    ? "bg-pink-500/20 text-pink-300 border border-pink-500/40" 
-                    : "text-white/50 hover:text-white"
-                }`}
-              >
-                Mobile Banking
-              </button>
-              <button
-                onClick={() => setActiveInstructionTab("atm")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeInstructionTab === "atm" 
-                    ? "bg-pink-500/20 text-pink-300 border border-pink-500/40" 
-                    : "text-white/50 hover:text-white"
-                }`}
-              >
-                ATM
-              </button>
-              <button
-                onClick={() => setActiveInstructionTab("i-banking")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeInstructionTab === "i-banking" 
-                    ? "bg-pink-500/20 text-pink-300 border border-pink-500/40" 
-                    : "text-white/50 hover:text-white"
-                }`}
-              >
-                Internet Banking
-              </button>
-            </div>
-
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-xs text-white/70 space-y-2 leading-relaxed">
+            <div className="p-4 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5">
               {activeInstructionTab === "m-banking" && (
-                <ol className="list-decimal list-inside space-y-1.5">
-                  <li>Buka aplikasi m-Banking di ponsel Anda lalu login.</li>
-                  <li>Pilih menu <strong>Transfer</strong> &gt; <strong>Virtual Account / Antar Bank</strong>.</li>
-                  <li>Masukkan nomor VA: <span className="font-mono text-pink-400 font-bold">{virtualAccountNumber}</span>.</li>
-                  <li>Pastikan nama tagihan adalah <strong>H5-REVOLUTION STORE</strong> dengan nominal <span className="font-mono text-pink-400 font-bold">${order.pricing?.total?.toFixed(2)}</span>.</li>
-                  <li>Masukkan PIN transaksi Anda untuk menyelesaikan pembayaran.</li>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Buka aplikasi m-Banking Anda dan pilih menu Transfer / Virtual Account.</li>
+                  <li>Masukkan kode VA <strong className="font-mono">{virtualAccountNumber}</strong> atau scan QRIS.</li>
+                  <li>Periksa nominal <strong>${order.pricing?.total?.toFixed(2)}</strong> atas nama H5-REVOLUTION STORE.</li>
                 </ol>
               )}
               {activeInstructionTab === "atm" && (
-                <ol className="list-decimal list-inside space-y-1.5">
-                  <li>Masukkan kartu ATM dan 6 digit PIN Anda.</li>
-                  <li>Pilih menu <strong>Transaksi Lainnya</strong> &gt; <strong>Transfer</strong> &gt; <strong>Ke Rekening Virtual Account</strong>.</li>
-                  <li>Ketik nomor Virtual Account: <span className="font-mono text-pink-400 font-bold">{virtualAccountNumber}</span>.</li>
-                  <li>Periksa kembali rincian pembayaran di layar ATM.</li>
-                  <li>Tekan <strong>Ya</strong> dan simpan struk bukti transaksi.</li>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Pilih Transaksi Lainnya &gt; Transfer &gt; Virtual Account.</li>
+                  <li>Masukkan nomor <strong className="font-mono">{virtualAccountNumber}</strong> dan konfirmasi transaksi.</li>
                 </ol>
               )}
               {activeInstructionTab === "i-banking" && (
-                <ol className="list-decimal list-inside space-y-1.5">
-                  <li>Akses portal Internet Banking bank Anda dan login.</li>
-                  <li>Pilih menu <strong>Pembayaran Tagihan</strong> &gt; <strong>Virtual Account</strong>.</li>
-                  <li>Pilih rekening debit dan masukkan nomor VA: <span className="font-mono text-pink-400 font-bold">{virtualAccountNumber}</span>.</li>
-                  <li>Otorisasi transaksi menggunakan Token Key Anda.</li>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Masuk ke portal Internet Banking dan pilih Pembayaran Tagihan.</li>
+                  <li>Otorisasi tagihan dengan token keamanan Anda.</li>
                 </ol>
               )}
             </div>
           </div>
 
-          {/* Collapsible Order Items Summary */}
-          <div className="pt-2 border-t border-white/10">
+          {/* Expandable Summary */}
+          <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
             <button
               onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
-              className="w-full flex items-center justify-between text-xs text-white/60 hover:text-white py-1"
+              className="w-full flex items-center justify-between text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white py-1 font-mono font-bold uppercase"
             >
-              <span className="font-bold uppercase tracking-wider font-mono">
-                Rincian Pesanan & Alamat ({order.items?.length || 1} Item)
-              </span>
-              {isSummaryExpanded ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
+              <span>Rincian Item &amp; Alamat ({order.items?.length || 1})</span>
+              {isSummaryExpanded ? <FaChevronUp size={11} /> : <FaChevronDown size={11} />}
             </button>
 
             {isSummaryExpanded && (
-              <div className="mt-4 p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3 text-xs">
-                <div className="space-y-2">
-                  {order.items?.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between py-1 border-b border-white/5">
-                      <div className="flex items-center gap-2">
-                        <img src={item.image} alt={item.name} className="w-8 h-8 rounded object-cover" />
-                        <div>
-                          <p className="font-bold text-white text-[11px] truncate max-w-xs">{item.name}</p>
-                          <span className="text-[10px] text-white/40">Qty: {item.quantity}</span>
-                        </div>
+              <div className="mt-3 p-4 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs">
+                {order.items?.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between py-1 border-b border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded overflow-hidden shrink-0">
+                        <ProductThumb item={item} className="w-full h-full object-cover" />
                       </div>
-                      <span className="font-mono text-white font-bold">{item.price}</span>
+                      <div>
+                        <p className="font-bold text-xs">{item.name}</p>
+                        <span className="text-[10px] text-zinc-500">Qty: {item.quantity}</span>
+                      </div>
                     </div>
-                  ))}
-                </div>
-
-                <div className="pt-2 text-[11px] text-white/60">
-                  <p><strong className="text-white">Alamat:</strong> {order.shippingAddress?.address}, {order.shippingAddress?.city} ({order.shippingAddress?.postalCode})</p>
-                  <p><strong className="text-white">Penerima:</strong> {order.shippingAddress?.name} ({order.shippingAddress?.phone})</p>
-                  <p><strong className="text-white">Kurir:</strong> {order.courier?.name} ({order.estimatedDelivery})</p>
-                </div>
+                    <span className="font-mono font-bold">{item.price}</span>
+                  </div>
+                ))}
+                <p className="text-zinc-500 pt-1">
+                  <strong className="text-zinc-900 dark:text-white">Tujuan:</strong> {order.shippingAddress?.address}, {order.shippingAddress?.city}
+                </p>
               </div>
             )}
           </div>
-
         </div>
-
       </div>
     </div>
   );

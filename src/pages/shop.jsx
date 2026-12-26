@@ -1,66 +1,72 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaSearch, FaShoppingBag, FaStar, FaCartPlus } from "react-icons/fa";
+import { FaSearch, FaShoppingBag, FaStar, FaCartPlus, FaCheck, FaHeart, FaRegHeart } from "react-icons/fa";
 import SEO from "../components/SEO";
 import { useCart } from "../contexts/CartContext";
+import { useAppData } from "../contexts/AppDataContext";
+import { PRODUCTS } from "../data/idolData";
+import { MerchArtwork } from "../components/MerchArtwork";
 
 const Shop = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [addedId, setAddedId] = useState(null);
   const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useAppData();
 
-  const products = [
-    { id: 1, name: "H5-Revolution Official Lightstick v2", category: "Lightstick", price: "$45.00", image: "https://placehold.co/400x400/180a36/ec4899?text=Lightstick", tag: "NEW", desc: "Stage synchronized Bluetooth RGB lightstick." },
-    { id: 2, name: "'Shining Stars' 1st Full Album", category: "Album", price: "$25.00", image: "https://placehold.co/400x400/180a36/06b6d4?text=Album", tag: "HOT", desc: "Includes holographic poster & 2 random PCs." },
-    { id: 3, name: "H5-Rev Cyber Tour Stage Tee", category: "Apparel", price: "$30.00", image: "https://placehold.co/400x400/180a36/f97316?text=Tour+Tee", desc: "100% Heavyweight Cotton with neon screenprint." },
-    { id: 4, name: "Yuki Tanaka Solo Photocard Set", category: "Photocard", price: "$12.00", image: "https://placehold.co/400x400/180a36/ec4899?text=Yuki+PC", desc: "Set of 5 exclusive holographic cards." },
-    { id: 5, name: "Sakura Yamamoto Solo Photocard Set", category: "Photocard", price: "$12.00", image: "https://placehold.co/400x400/180a36/06b6d4?text=Sakura+PC", desc: "Set of 5 exclusive holographic cards." },
-    { id: 6, name: "Official Stage Slogan Towel", category: "Accessories", price: "$18.00", image: "https://placehold.co/400x400/180a36/a855f7?text=Slogan", tag: "BEST SELLER", desc: "Microfiber concert cheering towel." },
-  ];
+  const categories = ["All", "Lightstick", "Album", "Apparel", "Photocard", "Accessories"];
+  const filteredProducts = PRODUCTS.filter((p) =>
+    filter === "All" ? true : p.category === filter
+  ).filter((p) =>
+    searchQuery === ""
+      ? true
+      : p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.desc.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-  const categories = ["All", "Album", "Lightstick", "Apparel", "Photocard", "Accessories"];
-  const filteredProducts = products
-    .filter(p => filter === "All" ? true : p.category === filter)
-    .filter(p => searchQuery === "" ? true : p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  const handleAdd = (product, e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    addToCart(product);
+    setAddedId(product.id);
+    setTimeout(() => setAddedId(null), 1400);
+  };
 
   return (
-    <div className="min-h-screen bg-[#0f0a1e] dark:bg-[#0f0a1e] w-full pb-24 font-inter text-white relative overflow-hidden">
-      <SEO title="Official Merch Store" description="Support H5-Revolution with exclusive high-quality gear and official merchandise." />
-      
-      {/* Ambient glows */}
-      <div className="absolute top-20 right-1/4 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-pink-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 left-10 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] w-full pb-24 font-inter text-zinc-900 dark:text-zinc-100">
+      <SEO
+        title="Official Merch Store"
+        description="Support H5-Revolution with exclusive official merchandise, albums, lightsticks, and photocards."
+      />
 
-      {/* ─── Minimal Hero Banner ──────────────────────────────── */}
-      <section className="relative pt-28 md:pt-36 pb-12 md:pb-20 px-4 flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-b from-[#160a2e] to-[#0f0a1e] border-b border-pink-900/30">
-        <div className="relative z-10">
-          <div className="badge-idol mb-4 mx-auto inline-flex">
-            <FaStar size={10} /> Official Goods
+      {/* Editorial Header */}
+      <section className="pt-28 md:pt-36 pb-12 px-4 text-center bg-[#F3EFE6] dark:bg-[#0E0E14] border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-3xl mx-auto">
+          <div className="badge-idol mb-3 mx-auto">
+            <FaStar size={9} /> Official Goods
           </div>
-          {/* Responsive heading: smaller on mobile */}
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black text-white uppercase tracking-tighter mb-4 font-outfit">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-3 font-outfit">
             OFFICIAL <span className="text-idol">MERCH</span>
           </h1>
-          <p className="text-white/50 font-bold tracking-widest uppercase text-xs max-w-xs sm:max-w-xl mx-auto">
-            Gear up for the next live concert with official idol goods.
+          <p className="text-zinc-600 dark:text-zinc-400 text-xs sm:text-sm max-w-xl mx-auto">
+            Perlengkapan konser resmi, album fisik edisi terbatas, dan koleksi photocard original H5-Revolution.
           </p>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 md:mt-12 relative z-10">
-        {/* ─── Controls: Filter & Search ──────────────────────── */}
-        <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center mb-8 md:mb-12">
-          {/* Categories — horizontal scroll on mobile */}
-          <div className="w-full md:w-auto overflow-x-auto no-scrollbar pb-2 md:pb-0 font-outfit -mx-1 px-1">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 md:mt-12">
+        {/* Controls */}
+        <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center mb-8 md:mb-10">
+          <div className="w-full md:w-auto overflow-x-auto no-scrollbar pb-1">
             <div className="flex gap-2 min-w-max">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setFilter(cat)}
-                  className={`px-4 sm:px-5 py-2 rounded-sm text-[10px] sm:text-xs font-bold uppercase tracking-widest transition-all duration-300 whitespace-nowrap ${
-                    filter === cat 
-                      ? 'bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow-idol-pink' 
-                      : 'bg-white/[0.04] text-white/50 border border-white/10 hover:text-pink-300 hover:border-pink-500/40'
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
+                    filter === cat
+                      ? "bg-zinc-950 text-amber-400 dark:bg-amber-400 dark:text-zinc-950"
+                      : "bg-white dark:bg-[#14141C] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500"
                   }`}
                 >
                   {cat}
@@ -69,91 +75,97 @@ const Shop = () => {
             </div>
           </div>
 
-          {/* Search bar — full width on mobile */}
-          <div className="w-full md:w-80 bg-[#12082a] rounded-sm flex items-center px-4 py-2.5 border border-white/10 focus-within:border-pink-500/60 transition-all shadow-md shrink-0">
-            <FaSearch className="text-pink-400 shrink-0" size={13} />
-            <input 
-              type="text" 
+          <div className="w-full md:w-80 bg-white dark:bg-[#14141C] rounded-xl flex items-center px-4 py-2.5 border border-zinc-200 dark:border-zinc-800 focus-within:border-amber-500 transition-colors">
+            <FaSearch className="text-zinc-400 shrink-0" size={13} />
+            <input
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search merchandise..." 
-              className="bg-transparent border-none outline-none text-xs text-white px-3 w-full placeholder-white/30 font-medium" 
+              placeholder="Cari merchandise..."
+              className="bg-transparent border-none outline-none text-xs px-3 w-full placeholder-zinc-400 font-medium"
             />
           </div>
         </div>
 
-        {/* ─── Product Grid ───────────────────────────────────── */}
-        {/* 2-col on mobile, 3 on lg, 4 on xl */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-8">
+        {/* Product Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {filteredProducts.map((product) => (
-            <div 
-              key={product.id} 
-              className="group relative bg-[#12082a]/80 backdrop-blur-md rounded-sm overflow-hidden border border-white/10 hover:border-pink-500/50 transition-all duration-300 hover:shadow-idol-pink flex flex-col h-full hover:-translate-y-1"
+            <div
+              key={product.id}
+              className="group bg-white dark:bg-[#14141C] rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 hover:border-amber-500 transition-all duration-300 flex flex-col h-full shadow-sm hover:shadow-md"
             >
-              {/* Product Image Area — square aspect ratio for consistent height */}
-              <div className="relative aspect-square bg-gradient-to-br from-[#1c0a38] to-[#0f0a1e] overflow-hidden flex items-center justify-center">
-                <Link to={`/shop/${product.id}`} className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 z-0">
-                  <img 
-                    src={product.image} 
-                    alt={product.name} 
-                    className="w-full h-full object-contain group-hover:scale-105 transition-all duration-500 ease-out" 
+              <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+                <Link to={`/shop/${product.id}`} className="block w-full h-full">
+                  <MerchArtwork
+                    type={product.artType}
+                    colorHex={product.memberColor}
+                    memberPhoto={product.memberPhoto}
+                    className="w-full h-full group-hover:scale-105 transition-transform duration-500"
                   />
                 </Link>
-                
-                {/* Badges */}
-                <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex gap-1.5">
-                  {product.tag && (
-                    <span className="bg-pink-500/20 backdrop-blur-md text-pink-300 border border-pink-500/40 text-[8px] sm:text-[9px] font-black px-2 py-0.5 rounded-sm tracking-widest uppercase">
-                      {product.tag}
-                    </span>
-                  )}
-                </div>
 
-                {/* Quick Add Overlay — hidden on touch devices */}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center backdrop-blur-[2px] z-10 pointer-events-none hidden sm:flex">
-                  <button 
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(product); }}
-                    className="shimmer-btn pointer-events-auto transform translate-y-3 group-hover:translate-y-0 transition-all duration-300 bg-gradient-to-r from-pink-500 to-orange-500 text-white rounded-sm px-4 py-2 text-[10px] font-black tracking-widest uppercase shadow-idol-pink flex items-center gap-1.5"
-                  >
-                    <FaCartPlus size={12} /> Add
-                  </button>
-                </div>
+                {product.tag && (
+                  <span className="absolute top-3 left-3 pointer-events-none bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 text-[9px] font-mono font-black px-2 py-0.5 rounded tracking-widest uppercase">
+                    {product.tag}
+                  </span>
+                )}
+
+                <button
+                  onClick={() => toggleWishlist(product)}
+                  aria-label="Simpan ke Wishlist"
+                  className={`absolute top-3 right-3 w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                    isInWishlist(product.id)
+                      ? "bg-rose-600 border-rose-600 text-white shadow-sm"
+                      : "bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-rose-500 hover:text-rose-500"
+                  }`}
+                >
+                  {isInWishlist(product.id) ? <FaHeart size={11} /> : <FaRegHeart size={11} />}
+                </button>
               </div>
 
-              {/* Product Info */}
-              <div className="p-3 sm:p-4 md:p-5 flex flex-col flex-1">
-                <p className="text-orange-400 text-[8px] sm:text-[9px] font-black tracking-[0.15em] uppercase mb-1.5 bg-orange-500/10 border border-orange-500/20 w-fit px-1.5 py-0.5 rounded-sm">
+              <div className="p-4 flex flex-col flex-1">
+                <span className="text-amber-600 dark:text-amber-400 text-[9px] font-mono font-bold tracking-widest uppercase mb-1">
                   {product.category}
-                </p>
+                </span>
                 <Link to={`/shop/${product.id}`}>
-                  <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-pink-300 transition-colors mb-1.5 line-clamp-2 leading-snug">
+                  <h3 className="text-xs sm:text-sm font-black group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors mb-1.5 line-clamp-2 leading-snug">
                     {product.name}
                   </h3>
                 </Link>
-                <p className="text-white/40 text-[10px] sm:text-xs mb-4 line-clamp-2 hidden sm:block">{product.desc}</p>
-                
-                <div className="mt-auto flex items-center justify-between border-t border-white/5 pt-3">
-                  <span className="text-sm sm:text-base font-black font-mono text-pink-400 tracking-tight">{product.price}</span>
-                  {/* Always-visible cart button on mobile */}
-                  <button 
-                    onClick={() => addToCart(product)}
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-sm bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-pink-400 hover:border-pink-500/50 hover:bg-pink-500/10 transition-all duration-300"
+                <p className="text-zinc-500 dark:text-zinc-400 text-xs mb-4 line-clamp-2 hidden sm:block">
+                  {product.desc}
+                </p>
+
+                <div className="mt-auto flex items-center justify-between border-t border-zinc-100 dark:border-zinc-800 pt-3">
+                  <span className="text-sm sm:text-base font-black font-mono">
+                    {product.price}
+                  </span>
+                  <button
+                    onClick={(e) => handleAdd(product, e)}
+                    className="px-3 py-2 rounded-xl bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
                     title="Add to Cart"
                   >
-                    <FaShoppingBag size={12} />
+                    {addedId === product.id ? (
+                      <>
+                        <FaCheck size={10} /> <span className="hidden sm:inline">Added</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaCartPlus size={11} /> <span className="hidden sm:inline">Add</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
-
             </div>
           ))}
         </div>
 
-        {/* Empty State */}
         {filteredProducts.length === 0 && (
-          <div className="text-center py-16 sm:py-20 bg-white/[0.02] rounded-sm border border-white/10">
-            <h3 className="text-lg sm:text-xl font-bold text-white mb-2 uppercase tracking-tight">No products found</h3>
-            <p className="text-white/40 text-xs">Try changing the category filter or search term.</p>
+          <div className="text-center py-16 bg-white dark:bg-[#14141C] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <FaShoppingBag className="mx-auto text-2xl text-zinc-400 mb-3" />
+            <h3 className="text-lg font-bold mb-1 uppercase">Produk tidak ditemukan</h3>
+            <p className="text-zinc-500 text-xs">Coba ubah kata kunci pencarian atau kategori filter.</p>
           </div>
         )}
       </div>

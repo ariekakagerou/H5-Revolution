@@ -1,126 +1,33 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { 
-  FaArrowLeft, 
-  FaStar, 
-  FaGift, 
-  FaRedoAlt, 
-  FaFilter, 
-  FaCheck, 
-  FaAward, 
-  FaSearch,
-  FaShareAlt,
-  FaTimes
+import {
+  FaArrowLeft,
+  FaGift,
+  FaAward,
+  FaTimes,
+  FaCheck,
+  FaStar,
 } from "react-icons/fa";
 import SEO from "../components/SEO";
-
-const PHOTOCARDS_DATA = [
-  {
-    id: "pc-1",
-    memberName: "Yuki Tanaka",
-    series: "CYBER HORIZON TOUR",
-    rarity: "SSR",
-    rarityColor: "from-amber-400 to-pink-500",
-    image: "https://placehold.co/400x600/180a36/ec4899?text=Yuki+SSR",
-    backSignature: "Selalu bersinar bersama kalian! Love, Yuki ♡",
-    serial: "H5-PC-2026-YUK-001",
-    isOwned: true
-  },
-  {
-    id: "pc-2",
-    memberName: "Sakura Yamamoto",
-    series: "DAWN OF STARS",
-    rarity: "SSR",
-    rarityColor: "from-cyan-400 to-blue-500",
-    image: "https://placehold.co/400x600/180a36/06b6d4?text=Sakura+SSR",
-    backSignature: "Terima kasih telah mendengar nyanyianku. - Sakura ♫",
-    serial: "H5-PC-2026-SAK-002",
-    isOwned: true
-  },
-  {
-    id: "pc-3",
-    memberName: "Rin Hoshizora",
-    series: "CYBER HORIZON TOUR",
-    rarity: "SR",
-    rarityColor: "from-orange-400 to-amber-500",
-    image: "https://placehold.co/400x600/180a36/f97316?text=Rin+SR",
-    backSignature: "Ayo kita menari tanpa lelah malam ini!! - Rin ☆",
-    serial: "H5-PC-2026-RIN-003",
-    isOwned: true
-  },
-  {
-    id: "pc-4",
-    memberName: "Aoi Kirishima",
-    series: "VIRTUAL SHOWCASE V1",
-    rarity: "SR",
-    rarityColor: "from-purple-400 to-violet-500",
-    image: "https://placehold.co/400x600/180a36/a855f7?text=Aoi+SR",
-    backSignature: "Fokus ke mataku, dunia milik kita. - Aoi",
-    serial: "H5-PC-2026-AOI-004",
-    isOwned: true
-  },
-  {
-    id: "pc-5",
-    memberName: "Mei Ling",
-    series: "THEATER SPECIAL",
-    rarity: "R",
-    rarityColor: "from-emerald-400 to-teal-500",
-    image: "https://placehold.co/400x600/180a36/10b981?text=Mei+R",
-    backSignature: "Semoga hari kalian penuh senyum manis! - Mei",
-    serial: "H5-PC-2026-MEI-005",
-    isOwned: true
-  },
-  {
-    id: "pc-6",
-    memberName: "Yuki Tanaka (Center Stage)",
-    series: "THEATER SPECIAL",
-    rarity: "SR",
-    rarityColor: "from-pink-400 to-rose-500",
-    image: "https://placehold.co/400x600/180a36/ec4899?text=Yuki+Stage",
-    backSignature: "Sampai jumpa di panggung berikutnya! Yuki",
-    serial: "H5-PC-2026-YUK-006",
-    isOwned: false
-  },
-  {
-    id: "pc-7",
-    memberName: "Sakura Yamamoto (Acoustic)",
-    series: "VIRTUAL SHOWCASE V1",
-    rarity: "R",
-    rarityColor: "from-cyan-400 to-blue-500",
-    image: "https://placehold.co/400x600/180a36/06b6d4?text=Sakura+Acoustic",
-    backSignature: "Nada ini khusus untukmu. Sakura",
-    serial: "H5-PC-2026-SAK-007",
-    isOwned: false
-  },
-  {
-    id: "pc-8",
-    memberName: "H5 All-Member Holographic Pass",
-    series: "SPECIAL EDITION",
-    rarity: "UR",
-    rarityColor: "from-amber-300 via-pink-400 to-purple-500",
-    image: "https://placehold.co/400x600/180a36/f59e0b?text=H5+All+UR",
-    backSignature: "REVOLUSI KITA BARU SAJA DIMULAI! - H5-REVOLUTION",
-    serial: "H5-PC-2026-UR-888",
-    isOwned: false
-  }
-];
+import { MEMBERS } from "../data/idolData";
+import { useAppData } from "../contexts/AppDataContext";
+import HoloTiltCard from "../components/HoloTiltCard";
 
 const PhotocardBinder = () => {
-  const [cards, setCards] = useState(PHOTOCARDS_DATA);
+  const { photocards: cards, unlockPhotocard } = useAppData();
   const [flippedCardId, setFlippedCardId] = useState(null);
   const [filterMember, setFilterMember] = useState("ALL");
   const [filterRarity, setFilterRarity] = useState("ALL");
 
-  // Gacha unboxing modal state
   const [isOpeningPack, setIsOpeningPack] = useState(false);
   const [gachaResult, setGachaResult] = useState(null);
   const [isTearingPack, setIsTearingPack] = useState(false);
 
-  const ownedCount = cards.filter(c => c.isOwned).length;
+  const ownedCount = cards.filter((c) => c.isOwned).length;
   const progressPercent = Math.round((ownedCount / cards.length) * 100);
 
   const toggleFlip = (id) => {
-    setFlippedCardId(prev => (prev === id ? null : id));
+    setFlippedCardId((prev) => (prev === id ? null : id));
   };
 
   const handleOpenGacha = () => {
@@ -130,81 +37,82 @@ const PhotocardBinder = () => {
 
     setTimeout(() => {
       setIsTearingPack(false);
-      // Pick random card
       const randomIndex = Math.floor(Math.random() * cards.length);
       const chosen = cards[randomIndex];
       setGachaResult(chosen);
-
-      // Mark as owned
-      setCards(prev => prev.map(c => c.id === chosen.id ? { ...c, isOwned: true } : c));
-    }, 1800);
+      unlockPhotocard(chosen.id);
+    }, 1200);
   };
 
-  const filteredCards = cards.filter(c => {
+  const filteredCards = cards.filter((c) => {
     if (filterMember !== "ALL" && !c.memberName.includes(filterMember)) return false;
     if (filterRarity !== "ALL" && c.rarity !== filterRarity) return false;
     return true;
   });
 
+  const rarityBadgeClass = (rarity) => {
+    if (rarity === "UR") return "bg-amber-400 text-zinc-950";
+    if (rarity === "SSR") return "bg-rose-600 text-white";
+    if (rarity === "SR") return "bg-zinc-950 text-amber-400";
+    return "bg-zinc-200 text-zinc-900";
+  };
+
   return (
-    <div className="min-h-screen bg-[#070312] text-white pt-24 pb-20 font-inter relative overflow-hidden">
-      <SEO title="Digital Photocard Binder & Album" description="Koleksi dan unboxing photocard resmi idol H5-Revolution dalam format 3D digital binder." />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 pt-24 pb-20 font-inter">
+      <SEO
+        title="3D Holographic Photocard Binder"
+        description="Koleksi dan unboxing photocard resmi H5-Revolution dengan efek foil hologram 3D."
+      />
 
-      {/* Ambient background glows */}
-      <div className="absolute top-10 right-1/4 w-[450px] h-[450px] bg-pink-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 left-10 w-[450px] h-[450px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-pink-900/30">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <Link 
-              to="/shop" 
-              className="w-9 h-9 rounded-md bg-white/5 border border-white/10 hover:border-pink-500/50 hover:bg-pink-500/10 flex items-center justify-center text-white/70 hover:text-pink-400 transition-all"
+            <Link
+              to="/shop"
+              className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500 flex items-center justify-center"
             >
               <FaArrowLeft size={13} />
             </Link>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-pink-400 font-bold flex items-center gap-1.5">
-                <FaAward size={10} /> OFFICIAL HOLOGRAPHIC BINDER
+              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1.5">
+                <FaAward size={10} /> 3D HOLOGRAPHIC BINDER
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight">
                 Photocard <span className="text-idol">Binder</span>
               </h1>
             </div>
           </div>
 
-          {/* Gacha Booster Pack CTA Button */}
           <button
             onClick={handleOpenGacha}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-pink-500/25 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+            className="shimmer-btn px-5 py-3 rounded-xl bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 font-black text-xs uppercase tracking-widest flex items-center gap-2 self-start sm:self-auto cursor-pointer"
           >
-            <FaGift size={14} />
-            <span>Buka Booster Pack (Gacha)</span>
+            <FaGift size={13} /> Buka Booster Pack
           </button>
         </div>
 
-        {/* ─── Collection Progress Bar & Summary ──────────────── */}
-        <div className="p-6 rounded-3xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[10px] font-mono text-white/40 uppercase tracking-wider block">
+        {/* Collection Progress */}
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider block">
               STATUS BINDER ALBUM
             </span>
-            <h3 className="text-lg font-bold text-white">
-              Terkumpul: <span className="text-pink-400 font-mono font-black">{ownedCount}</span> dari {cards.length} Kartu
-            </h3>
-            <p className="text-xs text-white/50">Klik kartu mana pun untuk membalik (3D Flip) dan membaca pesan tulisan tangan idol.</p>
+            <h2 className="text-lg font-black">
+              Terkumpul: <span className="text-amber-600 dark:text-amber-400 font-mono">{ownedCount}</span> / {cards.length} Kartu
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Arahkan kursor atau jari untuk memiringkan kilau hologram 3D, dan klik untuk membalik kartu.
+            </p>
           </div>
 
           <div className="sm:w-64 space-y-1.5 shrink-0">
             <div className="flex justify-between text-xs font-mono">
-              <span className="text-white/60">Kelengkapan</span>
-              <span className="text-pink-400 font-bold">{progressPercent}%</span>
+              <span className="text-zinc-500">Kelengkapan</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{progressPercent}%</span>
             </div>
-            <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-pink-500 to-orange-500 rounded-full transition-all duration-700"
+            <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-amber-500 rounded-full transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -214,14 +122,14 @@ const PhotocardBinder = () => {
         {/* Filter Controls */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {["ALL", "Yuki", "Sakura", "Rin", "Aoi", "Mei"].map((mem) => (
+            {["ALL", ...MEMBERS.map((m) => m.nickname)].map((mem) => (
               <button
                 key={mem}
                 onClick={() => setFilterMember(mem)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  filterMember === mem 
-                    ? "bg-pink-500 text-white shadow-md shadow-pink-500/30" 
-                    : "bg-white/5 border border-white/10 text-white/60 hover:text-white"
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                  filterMember === mem
+                    ? "bg-zinc-950 text-amber-400 dark:bg-amber-400 dark:text-zinc-950"
+                    : "bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
                 }`}
               >
                 {mem === "ALL" ? "Semua Member" : mem}
@@ -230,15 +138,15 @@ const PhotocardBinder = () => {
           </div>
 
           <div className="flex items-center gap-1.5 text-xs font-mono">
-            <span className="text-white/40">Rarity:</span>
+            <span className="text-zinc-400">Rarity:</span>
             {["ALL", "UR", "SSR", "SR", "R"].map((rar) => (
               <button
                 key={rar}
                 onClick={() => setFilterRarity(rar)}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all ${
-                  filterRarity === rar 
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40" 
-                    : "border-white/10 text-white/40 hover:text-white"
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                  filterRarity === rar
+                    ? "bg-amber-100 dark:bg-amber-400/20 text-amber-800 dark:text-amber-300 border-amber-500"
+                    : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
                 }`}
               >
                 {rar}
@@ -247,144 +155,130 @@ const PhotocardBinder = () => {
           </div>
         </div>
 
-        {/* ─── 3D Photocard Binder Grid ────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+        {/* 3D Holographic Binder Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
           {filteredCards.map((card) => {
             const isFlipped = flippedCardId === card.id;
-
             return (
-              <div
+              <HoloTiltCard
                 key={card.id}
+                rarity={card.rarity}
+                disabled={!card.isOwned}
                 onClick={() => card.isOwned && toggleFlip(card.id)}
-                className={`perspective-1000 cursor-pointer select-none group ${!card.isOwned ? "opacity-40 grayscale" : ""}`}
-                title={card.isOwned ? "Klik untuk membalik kartu" : "Belum didapatkan"}
+                title={card.isOwned ? "Miringkan untuk hologram • Klik untuk membalik" : "Buka Booster Pack untuk mendapatkan kartu ini"}
+                className={`aspect-[2/3] rounded-2xl cursor-pointer group ${
+                  !card.isOwned ? "opacity-45 grayscale" : ""
+                }`}
               >
-                <div 
-                  className={`relative w-full aspect-[2/3] rounded-2xl transition-transform duration-700 transform-style-3d shadow-xl ${
+                <div
+                  className={`relative w-full h-full rounded-2xl transition-transform duration-700 transform-style-3d shadow-lg ${
                     isFlipped ? "rotate-y-180" : ""
                   }`}
                 >
-                  {/* FRONT SIDE (Idol Photo & Hologram) */}
-                  <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-white/20 backface-hidden bg-[#180a36] flex flex-col justify-between p-3.5 group-hover:border-pink-500/60 transition-colors">
-                    
-                    {/* Background Artwork */}
-                    <img 
-                      src={card.image} 
-                      alt={card.memberName} 
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  {/* FRONT */}
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-zinc-200 dark:border-zinc-700 backface-hidden bg-zinc-900 flex flex-col justify-between p-3 group-hover:border-amber-400 transition-colors">
+                    <img
+                      src={card.image}
+                      alt={card.memberName}
+                      className="absolute inset-0 w-full h-full object-cover object-top"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none" />
 
-                    {/* Hologram Rainbow Sheen Gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-tr from-pink-500/10 via-transparent to-cyan-500/20 mix-blend-overlay pointer-events-none" />
-
-                    {/* Top Rarity Badge */}
                     <div className="relative z-10 flex items-center justify-between">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black text-black bg-gradient-to-r ${card.rarityColor} shadow-md`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black ${rarityBadgeClass(card.rarity)}`}>
                         {card.rarity}
                       </span>
                       {card.isOwned && (
-                        <span className="w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm border border-white/20 text-emerald-400 flex items-center justify-center text-[9px]">
-                          ✓
+                        <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                          <FaCheck size={9} />
                         </span>
                       )}
                     </div>
 
-                    {/* Bottom Member Identity */}
-                    <div className="relative z-10 p-2.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/10">
-                      <span className="text-[8px] font-mono text-pink-400 uppercase tracking-widest block">
+                    <div className="relative z-10 p-2.5 rounded-xl bg-black/70 backdrop-blur-sm border border-white/15 text-white">
+                      <span className="text-[8px] font-mono text-amber-400 uppercase tracking-widest block">
                         {card.series}
                       </span>
-                      <h4 className="font-bold text-xs text-white truncate font-outfit">
-                        {card.memberName}
-                      </h4>
+                      <h3 className="font-bold text-xs truncate font-outfit">{card.memberName}</h3>
                     </div>
                   </div>
 
-                  {/* BACK SIDE (Handwritten Note & Signature) */}
-                  <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-pink-500/40 backface-hidden rotate-y-180 bg-gradient-to-br from-[#1b0c36] via-[#120826] to-[#0a0518] p-5 flex flex-col justify-between text-center">
+                  {/* BACK */}
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-amber-500 backface-hidden rotate-y-180 bg-zinc-950 text-white p-5 flex flex-col justify-between text-center">
                     <div className="space-y-1">
-                      <span className="text-[9px] font-mono text-pink-400/80 uppercase tracking-widest">
+                      <span className="text-[9px] font-mono text-amber-400 uppercase tracking-widest">
                         OFFICIAL AUTHENTIC CARD
                       </span>
-                      <div className="w-8 h-8 rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center mx-auto text-xs font-black">
+                      <div className="w-8 h-8 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center mx-auto text-xs font-black">
                         H5
                       </div>
                     </div>
 
-                    {/* Handwritten Message Note */}
                     <div className="my-auto py-2">
-                      <p className="text-xs font-serif italic text-pink-200 leading-relaxed drop-shadow">
-                        "{card.backSignature}"
+                      <p className="text-xs font-serif italic text-zinc-200 leading-relaxed">
+                        &quot;{card.backSignature}&quot;
                       </p>
-                      <span className="text-[10px] text-white/40 block mt-2 font-mono">
+                      <span className="text-[10px] text-amber-400 block mt-2 font-mono">
                         ~ {card.memberName}
                       </span>
                     </div>
 
-                    <div className="pt-2 border-t border-white/10 text-[9px] font-mono text-white/40">
+                    <div className="pt-2 border-t border-zinc-800 text-[9px] font-mono text-zinc-400">
                       {card.serial}
                     </div>
                   </div>
-
                 </div>
-              </div>
+              </HoloTiltCard>
             );
           })}
         </div>
-
       </div>
 
-      {/* ─── Gacha Unboxing Modal ────────────────────────────── */}
+      {/* Gacha Modal */}
       {isOpeningPack && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="max-w-md w-full bg-[#160a2c] border border-pink-500/40 rounded-3xl p-6 shadow-2xl text-center space-y-5 relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="max-w-md w-full bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl text-center space-y-5 relative">
             <button
               onClick={() => setIsOpeningPack(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-white/70 hover:text-white flex items-center justify-center"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center"
             >
               <FaTimes size={12} />
             </button>
 
             {isTearingPack ? (
               <div className="py-12 space-y-4">
-                <div className="w-24 h-36 mx-auto rounded-2xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 border-2 border-white/40 shadow-2xl animate-bounce flex items-center justify-center text-3xl font-black text-white">
-                  ✦
+                <div className="w-24 h-36 mx-auto rounded-2xl bg-zinc-950 border-2 border-amber-400 shadow-xl animate-bounce flex items-center justify-center text-amber-400">
+                  <FaStar size={28} />
                 </div>
-                <h3 className="text-lg font-black font-outfit text-white animate-pulse">
-                  Membuka Booster Pack...
-                </h3>
-                <p className="text-xs text-white/50">Mendeteksi kartu hologram acak untuk binder Anda</p>
+                <h3 className="text-lg font-black font-outfit">Membuka Booster Pack...</h3>
+                <p className="text-xs text-zinc-500">Menarik kartu acak resmi ke dalam binder Anda</p>
               </div>
             ) : gachaResult ? (
-              <div className="py-2 space-y-4 animate-fade-in">
-                <span className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-black">
-                  🎉 KARTU BARU DIDAPATKAN!
-                </span>
-
-                <div className="w-48 aspect-[2/3] mx-auto rounded-2xl overflow-hidden border-2 border-pink-500 shadow-2xl relative">
-                  <img src={gachaResult.image} alt={gachaResult.memberName} className="w-full h-full object-cover" />
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-black text-black bg-gradient-to-r from-amber-400 to-pink-500">
-                    {gachaResult.rarity}
+              <div className="py-2 space-y-4">
+                <span className="badge-idol">KARTU DIDAPATKAN</span>
+                <HoloTiltCard rarity={gachaResult.rarity} className="w-48 aspect-[2/3] mx-auto rounded-2xl">
+                  <div className="w-full h-full rounded-2xl overflow-hidden border-2 border-amber-500 shadow-2xl relative">
+                    <img src={gachaResult.image} alt={gachaResult.memberName} className="w-full h-full object-cover object-top" />
+                    <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono font-black ${rarityBadgeClass(gachaResult.rarity)}`}>
+                      {gachaResult.rarity}
+                    </div>
                   </div>
-                </div>
-
+                </HoloTiltCard>
                 <div>
-                  <h4 className="text-base font-black font-outfit text-white">{gachaResult.memberName}</h4>
-                  <p className="text-xs text-pink-400 font-mono">{gachaResult.series}</p>
+                  <h4 className="text-base font-black font-outfit">{gachaResult.memberName}</h4>
+                  <p className="text-xs text-amber-600 dark:text-amber-400 font-mono">{gachaResult.series}</p>
                 </div>
-
                 <button
                   onClick={() => setIsOpeningPack(false)}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-orange-500 text-white font-bold text-xs uppercase tracking-widest"
+                  className="w-full py-3 rounded-xl bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 font-black text-xs uppercase tracking-widest cursor-pointer"
                 >
-                  Simpan ke Binder Saya
+                  Simpan ke Binder
                 </button>
               </div>
             ) : null}
           </div>
         </div>
       )}
-
     </div>
   );
 };

@@ -1,133 +1,149 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { FaHeart, FaUser, FaLock, FaEnvelope, FaGoogle, FaArrowRight } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+import { FaUser, FaLock, FaEnvelope, FaGoogle, FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import SEO from "../components/SEO";
+import Logo from "../components/Logo";
+import { useAppData } from "../contexts/AppDataContext";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const { loginUser } = useAppData();
 
-  const toggleAuthMode = () => {
-    setIsLogin(!isLogin);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password.trim()) return;
+    loginUser({
+      name: username.trim() || email.split("@")[0] || "Reza Pratama",
+      email: email.trim(),
+    });
+    navigate("/profile");
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 w-full flex items-center justify-center p-4 relative overflow-hidden font-inter">
-      <SEO title={isLogin ? "Login" : "Register"} description="Login to your H5-Revolution Fan Club account." />
-      
-      {/* ─── Animated Abstract Background ──────────────── */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute -top-20 -left-20 w-96 h-96 bg-pink-300/30 rounded-full blur-[100px] animate-orb"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-300/30 rounded-full blur-[100px] animate-orb" style={{ animationDelay: '-2s' }}></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-yellow-200/30 rounded-full blur-[100px] animate-orb" style={{ animationDelay: '-4s' }}></div>
-        <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 w-full flex flex-col items-center justify-center p-4 font-inter">
+      <SEO title={isLogin ? "Login" : "Register"} description="Sign in to your H5-Revolution Fan Club account." />
+
+      <div className="w-full max-w-md mb-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs font-mono font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+        >
+          <FaArrowLeft size={10} /> Kembali ke Beranda
+        </Link>
       </div>
 
-      {/* ─── Auth Card ─────────────────────────────────── */}
-      <div className="relative z-10 w-full max-w-md animate-fade-up">
-        <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-pink-200/50 border border-pink-100 overflow-hidden">
-          
-          <div className="p-8 pb-6 text-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-pink-400 to-orange-400 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-pink-200 mb-6 group hover:scale-110 transition-transform duration-300">
-              <span className="text-white font-black text-2xl tracking-tight">H5</span>
-            </div>
-            <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tighter mb-2 font-outfit">
-              {isLogin ? "Welcome Back" : "Join Fan Club"}
-            </h2>
-            <p className="text-gray-500 text-sm font-medium">
-              {isLogin 
-                ? "Sign in to access exclusive member content." 
-                : "Create an account to join the H5-Revolution."}
-            </p>
+      <div className="w-full max-w-md bg-white dark:bg-[#14141C] rounded-3xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+        <div className="p-8 pb-5 text-center">
+          <div className="mb-5 flex justify-center">
+            <Logo size="md" />
           </div>
+          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight mb-1 font-outfit">
+            {isLogin ? "Welcome Back" : "Join Fan Club"}
+          </h1>
+          <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm">
+            {isLogin
+              ? "Masuk untuk mengakses e-ticket, pesanan, dan profil member."
+              : "Buat akun resmi untuk bergabung bersama H5-Revolution."}
+          </p>
+        </div>
 
-          <div className="px-8 pb-8">
-            <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-              
-              {/* Name Field (Only for Register) */}
-              <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isLogin ? 'max-h-0 opacity-0' : 'max-h-24 opacity-100'}`}>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                    <FaUser className="text-pink-300 group-focus-within:text-pink-500 transition-colors" />
-                  </div>
-                  <input 
-                    type="text" 
-                    placeholder="Username" 
-                    className="w-full bg-pink-50/50 border border-pink-100 text-gray-800 text-sm rounded-xl focus:ring-2 focus:ring-pink-300 focus:border-pink-300 block pl-11 p-3.5 transition-all outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Email Field */}
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                  <FaEnvelope className="text-pink-300 group-focus-within:text-pink-500 transition-colors" />
-                </div>
-                <input 
-                  type="email" 
-                  placeholder="Email Address" 
-                  autoComplete="email"
-                  className="w-full bg-pink-50/50 border border-pink-100 text-gray-800 text-sm rounded-xl focus:ring-2 focus:ring-pink-300 focus:border-pink-300 block pl-11 p-3.5 transition-all outline-none"
+        <div className="px-8 pb-8">
+          <form className="space-y-3.5" onSubmit={handleSubmit}>
+            {!isLogin && (
+              <div className="relative">
+                <FaUser className="absolute left-3.5 top-3.5 text-zinc-400" size={13} />
+                <input
+                  type="text"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Username"
+                  className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm rounded-xl pl-10 pr-4 py-3 outline-none focus:border-amber-500"
                 />
               </div>
+            )}
 
-              {/* Password Field */}
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                  <FaLock className="text-pink-300 group-focus-within:text-pink-500 transition-colors" />
-                </div>
-                <input 
-                  type="password" 
-                  placeholder="Password"
-                  autoComplete="current-password"
-                  className="w-full bg-pink-50/50 border border-pink-100 text-gray-800 text-sm rounded-xl focus:ring-2 focus:ring-pink-300 focus:border-pink-300 block pl-11 p-3.5 transition-all outline-none"
-                />
-              </div>
-              
-              {/* Extra tools (Forgot Pass / Terms) */}
-              <div className="flex items-center justify-between mt-2">
-                <div className="flex items-center">
-                  <input type="checkbox" id="remember" className="w-4 h-4 text-pink-500 bg-gray-100 border-gray-300 rounded focus:ring-pink-500" />
-                  <label htmlFor="remember" className="ml-2 text-xs font-medium text-gray-500">Remember me</label>
-                </div>
-                {isLogin && (
-                  <a href="#" className="text-xs font-bold text-pink-500 hover:text-orange-500 transition-colors">Forgot Password?</a>
-                )}
-              </div>
-
-              <button className="shimmer-btn w-full mt-6 bg-gradient-to-r from-pink-500 to-orange-400 text-white font-black tracking-widest uppercase text-sm rounded-xl px-4 py-4 hover:shadow-lg hover:shadow-pink-300/40 transition-all duration-300 flex justify-center items-center gap-2 group">
-                {isLogin ? "Log In" : "Sign Up"}
-                <FaArrowRight className="group-hover:translate-x-1 transition-transform" />
-              </button>
-            </form>
-
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <span className="w-full h-px bg-gray-200"></span>
-              <span className="text-xs text-gray-400 font-bold uppercase shrink-0">Or continue with</span>
-              <span className="w-full h-px bg-gray-200"></span>
+            <div className="relative">
+              <FaEnvelope className="absolute left-3.5 top-3.5 text-zinc-400" size={13} />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email Address"
+                autoComplete="email"
+                className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm rounded-xl pl-10 pr-4 py-3 outline-none focus:border-amber-500"
+              />
             </div>
 
-            <div className="mt-6">
-               <button className="w-full bg-white border border-gray-200 text-gray-600 font-bold text-sm rounded-xl px-4 py-3.5 hover:bg-gray-50 hover:border-pink-200 transition-all duration-300 flex justify-center items-center gap-3">
-                 <FaGoogle className="text-red-500 text-lg" />
-                 Google
-               </button>
+            <div className="relative">
+              <FaLock className="absolute left-3.5 top-3.5 text-zinc-400" size={13} />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                autoComplete="current-password"
+                className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm rounded-xl pl-10 pr-4 py-3 outline-none focus:border-amber-500"
+              />
             </div>
 
-          </div>
-          
-          {/* Toggle Footer */}
-          <div className="bg-pink-50 p-6 text-center border-t border-pink-100">
-             <p className="text-sm text-gray-500 font-medium">
-               {isLogin ? "Don't have an account?" : "Already a fan?"}
-               <button 
-                 onClick={toggleAuthMode}
-                 className="ml-2 text-pink-500 font-black hover:text-orange-500 transition-colors uppercase tracking-wide text-xs focus:outline-none"
-               >
-                 {isLogin ? "Join Now" : "Log In Here"}
-               </button>
-             </p>
+            <div className="flex items-center justify-between pt-1">
+              <label className="flex items-center gap-2 text-xs text-zinc-500 cursor-pointer">
+                <input type="checkbox" className="w-4 h-4 accent-amber-500 rounded" />
+                <span>Remember me</span>
+              </label>
+              {isLogin && (
+                <Link to="/help" className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
+                  Bantuan Akun?
+                </Link>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="shimmer-btn w-full mt-2 bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 font-black tracking-widest uppercase text-xs rounded-xl px-4 py-3.5 flex justify-center items-center gap-2 cursor-pointer"
+            >
+              <span>{isLogin ? "Log In" : "Sign Up"}</span>
+              <FaArrowRight size={10} />
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center justify-center gap-4">
+            <span className="w-full h-px bg-zinc-200 dark:bg-zinc-800" />
+            <span className="text-[10px] font-mono text-zinc-400 font-bold uppercase shrink-0">Or</span>
+            <span className="w-full h-px bg-zinc-200 dark:bg-zinc-800" />
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              loginUser({ name: "Reza Pratama", email: "fan@h5revolution.id" });
+              navigate("/profile");
+            }}
+            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-bold text-xs rounded-xl px-4 py-3 hover:border-amber-500 transition-colors flex justify-center items-center gap-2.5 cursor-pointer"
+          >
+            <FaGoogle className="text-rose-500" />
+            <span>Continue with Google</span>
+          </button>
+        </div>
+
+        <div className="bg-[#FAF8F3] dark:bg-zinc-900/60 p-5 text-center border-t border-zinc-200 dark:border-zinc-800">
+          <p className="text-xs text-zinc-500">
+            {isLogin ? "Belum punya akun?" : "Sudah terdaftar?"}
+            <button
+              type="button"
+              onClick={() => setIsLogin(!isLogin)}
+              className="ml-2 text-amber-600 dark:text-amber-400 font-black uppercase tracking-wide text-xs hover:underline cursor-pointer"
+            >
+              {isLogin ? "Daftar Sekarang" : "Masuk di sini"}
+            </button>
+          </p>
         </div>
       </div>
     </div>

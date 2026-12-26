@@ -4,16 +4,14 @@ const ThemeContext = createContext();
 
 /**
  * ThemeProvider
- * Primary theme: "light" (Yellow / White / Black - Warm Idol Stage)
- * Secondary theme: "dark" (Cyber-Idol Live Stage)
+ * Primary theme: "light" (Editorial Ivory / Obsidian / Stage Gold)
+ * Secondary theme: "dark" (Obsidian Stage / Gold & Crimson)
  */
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    // Primary / Default theme is LIGHT mode
     const saved = localStorage.getItem("h5_theme_v2");
     if (saved === "dark") return "dark";
-    if (saved === "light") return "light";
-    return "light"; // Default to Light Mode
+    return "light";
   });
 
   useEffect(() => {
@@ -22,14 +20,14 @@ export const ThemeProvider = ({ children }) => {
       root.classList.add("dark");
       root.classList.remove("light");
       root.setAttribute("data-theme", "dark");
-      document.body.style.backgroundColor = "#0f0a1e";
-      document.body.style.color = "#f8fafc";
+      document.body.style.backgroundColor = "#0B0B10";
+      document.body.style.color = "#F4F4F5";
     } else {
       root.classList.add("light");
       root.classList.remove("dark");
       root.setAttribute("data-theme", "light");
-      document.body.style.backgroundColor = "#fffdf0";
-      document.body.style.color = "#0f0f0f";
+      document.body.style.backgroundColor = "#FAF8F3";
+      document.body.style.color = "#111115";
     }
     localStorage.setItem("h5_theme_v2", theme);
     localStorage.setItem("h5_theme", theme);

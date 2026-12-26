@@ -1,863 +1,331 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  FaCalendarAlt,
+  FaMapMarkerAlt,
+  FaClock,
+  FaTicketAlt,
+  FaUsers,
+  FaSearch,
+  FaArrowRight,
+  FaTimes,
+} from "react-icons/fa";
 import SEO from "../components/SEO";
+import { TICKET_EVENTS } from "../data/idolData";
 
-/* ─────────────────────────── DATA ─────────────────────────── */
-const EVENTS = [
-  {
-    id: 1,
-    title: "Summer Live Concert",
-    date: "May 21, 2026",
-    location: "Tokyo Dome, Tokyo, Japan",
-    type: "Concert",
-    attendees: 318,
-    description:
-      "Join H5-R for an electrifying summer concert at the iconic Tokyo Dome! Get ready for an unforgettable night filled with live performances, special stage effects, and more.",
-    image: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=800&q=80",
-    bannerImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=900&q=80",
-    doorTime: "5:00 PM (JST)",
-    startTime: "6:00 PM (JST)",
-    day: "Saturday, May 21, 2026",
-    ticketCost: "¥8,000 – ¥12,000",
-    category: "upcoming",
-  },
-  {
-    id: 2,
-    title: "Fan Meet & Greet",
-    date: "June 5, 2026",
-    dateShort: "5",
-    location: "Akihabara Hall, Tokyo, Japan",
-    type: "Fan Meeting",
-    description: "Exclusive fan interaction session with all H5-R members.",
-    image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&q=80",
-    doorTime: "6:00 PM (JST)",
-    startTime: "7:00 PM (JST)",
-    day: "Sunday, June 5, 2026",
-    ticketCost: "¥5,000 – ¥8,000",
-    category: "upcoming",
-  },
-];
-
-const NEXT_EVENT = EVENTS[1];
-const FEATURED_EVENT = EVENTS[0];
-
-/* ─────────────────────────── ICON COMPONENTS ─────────────────────────── */
-const CalIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-const PinIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 20 20">
-    <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-  </svg>
-);
-const ClockIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-  </svg>
-);
-const TicketIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 20 20">
-    <path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2a2 2 0 000-4V6z" />
-  </svg>
-);
-const PeopleIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 20 20">
-    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM2 8a2 2 0 114 0 2 2 0 01-4 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 16a6 6 0 1112 0v1H6v-1z" />
-  </svg>
-);
-const SearchIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <circle cx="11" cy="11" r="8" />
-    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
-);
-const ChevronIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <polyline points="6 9 12 15 18 9" />
-  </svg>
-);
-const ArrowRightIcon = ({ className = "w-4 h-4" }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 12 19" />
-  </svg>
-);
-const MailIcon = ({ className = "w-5 h-5" }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 20 20">
-    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-  </svg>
-);
-
-/* ─────────────────────────── MAIN COMPONENT ─────────────────────────── */
 const Events = () => {
   const [activeTab, setActiveTab] = useState("upcoming");
-  const [selectedEvent, setSelectedEvent] = useState(FEATURED_EVENT);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedEvent, setSelectedEvent] = useState(TICKET_EVENTS[0]);
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const navigate = useNavigate();
 
-  const filteredEvents = EVENTS.filter((e) => e.category === activeTab || activeTab === "upcoming");
+  const eventsList = TICKET_EVENTS.map((ev, idx) => ({
+    ...ev,
+    category: idx < 2 ? "upcoming" : "upcoming",
+    attendees: idx === 0 ? 3180 : idx === 1 ? 1420 : 4890,
+    dateShort: ev.date.split(" ")[1]?.replace(",", "") || "15",
+    monthShort: ev.date.split(" ")[0]?.slice(0, 3).toUpperCase() || "AUG",
+  }));
+
+  const filteredEvents = eventsList.filter((e) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      !q ||
+      e.title.toLowerCase().includes(q) ||
+      e.location.toLowerCase().includes(q) ||
+      e.type.toLowerCase().includes(q)
+    );
+  });
+
+  const featuredEvent = filteredEvents[0] || eventsList[0];
+  const nextEvent = filteredEvents[1] || eventsList[1] || eventsList[0];
 
   const handleSubscribe = (e) => {
     e.preventDefault();
-    if (email) {
+    if (email.trim()) {
       setSubscribed(true);
       setEmail("");
     }
   };
 
   return (
-    <div className="events-page pt-24 md:pt-28 pb-16 md:pb-20 relative overflow-hidden"
-      style={{
-        minHeight: "100vh",
-        background: "#0f0a1e",
-        fontFamily: "'Inter', system-ui, sans-serif",
-        color: "#f8fafc",
-      }}
-    >
-      <SEO title="Events – H5-Revolution" description="Join H5-Revolution live concerts, fan meetings, and special showcases." />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 pt-24 md:pt-28 pb-20">
+      <SEO title="Events – H5-Revolution" description="Join H5-Revolution live concerts, fan meetings, and showcases." />
 
-      {/* Ambient Glows */}
-      <div className="absolute top-0 right-1/4 w-[300px] h-[300px] md:w-[600px] md:h-[500px] bg-pink-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 left-10 w-[200px] h-[200px] md:w-[500px] md:h-[500px] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />
-
-      {/* ── PAGE HEADER ───────────────────────────── */}
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-5 pt-2 relative z-10">
-
-        {/* Title + Tabs row — stacked on mobile, row on desktop */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black m-0 uppercase tracking-tight leading-none">
+            <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight font-outfit">
               Live <span className="text-idol">Events</span>
             </h1>
-            <span style={{
-              background: "linear-gradient(135deg, #ec4899, #f97316)",
-              borderRadius: 4,
-              padding: "6px 10px",
-              display: "flex",
-              alignItems: "center",
-              color: "#fff",
-              boxShadow: "0 0 15px rgba(236,72,153,0.5)",
-            }}>
-              <CalIcon className="w-4 h-4" />
+            <span className="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 flex items-center justify-center">
+              <FaCalendarAlt size={13} />
             </span>
           </div>
 
-          {/* Filter tabs — horizontal scroll on very small screens */}
-          <div className="overflow-x-auto pb-0.5">
-            <div style={{
-              display: "flex",
-              background: "rgba(255,255,255,0.04)",
-              borderRadius: 4,
-              border: "1px solid rgba(255,255,255,0.08)",
-              overflow: "hidden",
-              width: "fit-content",
-            }}>
-              {["upcoming", "past"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  style={{
-                    padding: "8px 14px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontWeight: 800,
-                    fontSize: 11,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    transition: "all 0.2s",
-                    whiteSpace: "nowrap",
-                    background: activeTab === tab ? "linear-gradient(135deg,#ec4899,#f97316)" : "transparent",
-                    color: activeTab === tab ? "#fff" : "rgba(255,255,255,0.5)",
-                  }}
-                >
-                  {tab === "upcoming" ? "Upcoming Events" : "Past Events"}
-                </button>
-              ))}
-            </div>
+          <div className="flex bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 rounded-xl p-1 w-fit">
+            {["upcoming", "all"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
+                  activeTab === tab
+                    ? "bg-zinc-950 text-amber-400 dark:bg-amber-400 dark:text-zinc-950"
+                    : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                }`}
+              >
+                {tab === "upcoming" ? "Upcoming Tour" : "All Schedule"}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Breadcrumb + Search */}
-        <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 mb-5 md:mb-6">
-          <p style={{ margin: 0, fontSize: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
-            <span>Home</span>
-            <span style={{ margin: "0 8px" }}>/</span>
-            <span style={{ color: "#ec4899", fontWeight: 700 }}>Events</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+            <Link to="/" className="hover:text-zinc-900 dark:hover:text-white">Home</Link> /{" "}
+            <span className="text-amber-600 dark:text-amber-400 font-bold">Events</span>
           </p>
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            borderRadius: 4,
-            padding: "6px 12px",
-            gap: 8,
-            width: "100%",
-            maxWidth: 240,
-          }}>
-            <SearchIcon className="w-4 h-4 text-pink-400 shrink-0" />
+          <div className="flex items-center bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2 gap-2 w-full sm:w-64">
+            <FaSearch className="text-zinc-400 shrink-0" size={12} />
             <input
               type="text"
-              placeholder="Search events..."
-              style={{
-                border: "none",
-                outline: "none",
-                fontSize: 12,
-                color: "#fff",
-                background: "transparent",
-                width: "100%",
-                minWidth: 0,
-              }}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari konser atau kota..."
+              className="bg-transparent outline-none text-xs w-full"
             />
           </div>
         </div>
 
-        {/* ── FEATURED EVENT CARD ─────────────────────────── */}
-        <div
-          className="group hover:border-pink-500/50 transition-all duration-300"
-          style={{
-            background: "rgba(18, 8, 42, 0.8)",
-            backdropFilter: "blur(16px)",
-            borderRadius: 4,
-            border: "1px solid rgba(255,255,255,0.08)",
-            overflow: "hidden",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
-            marginBottom: 16,
-          }}
-        >
-          {/* Responsive: stack on mobile, side-by-side on md+ */}
-          <div className="flex flex-col md:grid md:grid-cols-2">
-            {/* Left: image */}
-            <div style={{ position: "relative", minHeight: 200, overflow: "hidden" }}>
+        {/* Featured Event */}
+        <div className="bg-white dark:bg-[#14141C] rounded-3xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm mb-5">
+          <div className="grid md:grid-cols-2">
+            <div className="relative min-h-[220px] overflow-hidden">
               <img
-                src={FEATURED_EVENT.image}
-                alt={FEATURED_EVENT.title}
-                className="group-hover:scale-105 transition-transform duration-700"
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", minHeight: 200 }}
+                src={featuredEvent.image}
+                alt={featuredEvent.title}
+                className="w-full h-full object-cover"
               />
-              <div style={{
-                position: "absolute",
-                inset: 0,
-                background: "linear-gradient(120deg, rgba(236,72,153,0.3) 0%, rgba(15,10,30,0.8) 100%)",
-              }} />
-              <div style={{
-                position: "absolute",
-                top: 14,
-                left: 14,
-                background: "linear-gradient(135deg, #ec4899, #f97316)",
-                padding: "4px 10px",
-                borderRadius: 2,
-                fontSize: 10,
-                fontWeight: 900,
-                textTransform: "uppercase",
-                letterSpacing: "0.2em",
-                color: "#fff",
-                boxShadow: "0 0 15px rgba(236,72,153,0.6)",
-              }}>
+              <span className="absolute top-4 left-4 bg-zinc-950 text-amber-400 px-3 py-1 rounded-md text-[10px] font-mono font-black uppercase tracking-widest">
                 FEATURED CONCERT
-              </div>
+              </span>
             </div>
 
-            {/* Right: info */}
-            <div style={{ padding: "20px 20px 18px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
-              {/* Title + attendees */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-4">
               <div>
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
-                  <h2 style={{ fontSize: 20, fontWeight: 900, color: "#fff", margin: 0, lineHeight: 1.2, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
-                    {FEATURED_EVENT.title}
-                  </h2>
-                  <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    background: "rgba(236,72,153,0.15)",
-                    border: "1px solid rgba(236,72,153,0.4)",
-                    color: "#f472b6",
-                    borderRadius: 2,
-                    padding: "4px 10px",
-                    fontWeight: 800,
-                    fontSize: 11,
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                    fontFamily: "monospace",
-                  }}>
-                    <PeopleIcon className="w-3.5 h-3.5" />
-                    {FEATURED_EVENT.attendees} GOING
-                  </div>
-                </div>
-
-                {/* Date */}
-                <p style={{ margin: "0 0 6px", fontSize: 13, color: "#ec4899", fontWeight: 700, fontFamily: "monospace" }}>
-                  {FEATURED_EVENT.date}
-                </p>
-
-                {/* Location */}
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-                  <span style={{ color: "#06b6d4" }}>
-                    <PinIcon className="w-3.5 h-3.5" />
+                <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
+                  <h2 className="text-xl font-black uppercase tracking-tight">{featuredEvent.title}</h2>
+                  <span className="inline-flex items-center gap-1.5 bg-amber-100 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded-md font-mono font-bold text-[11px]">
+                    <FaUsers size={11} /> {featuredEvent.attendees} GOING
                   </span>
-                  <span style={{ fontSize: 13, color: "rgba(255,255,255,0.7)" }}>{FEATURED_EVENT.location}</span>
                 </div>
-
-                {/* Description */}
-                <p style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", lineHeight: 1.6, margin: 0 }}>
-                  {FEATURED_EVENT.description}
+                <p className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 mb-1">
+                  {featuredEvent.date}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 mb-3">
+                  <FaMapMarkerAlt className="text-rose-500" size={11} /> {featuredEvent.location}
+                </p>
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  {featuredEvent.desc}
                 </p>
               </div>
 
-              {/* Actions */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+              <div className="flex gap-3">
                 <button
-                  onClick={() => { setSelectedEvent(FEATURED_EVENT); setShowModal(true); }}
-                  className="shimmer-btn w-full sm:w-auto"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    background: "linear-gradient(135deg,#ec4899,#f97316)",
-                    border: "none",
-                    borderRadius: 2,
-                    padding: "10px 20px",
-                    fontSize: 12,
-                    fontWeight: 900,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.15em",
-                    color: "#fff",
-                    cursor: "pointer",
-                    boxShadow: "0 0 20px rgba(236,72,153,0.4)",
-                    transition: "all 0.2s",
+                  onClick={() => {
+                    setSelectedEvent(featuredEvent);
+                    setShowModal(true);
                   }}
+                  className="shimmer-btn px-6 py-3 bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 cursor-pointer"
                 >
-                  Get Tickets
-                  <ArrowRightIcon className="w-4 h-4" />
+                  Quick Info <FaArrowRight size={10} />
                 </button>
+                <Link
+                  to={`/tickets/${featuredEvent.id}`}
+                  className="px-5 py-3 border border-zinc-300 dark:border-zinc-700 rounded-xl font-bold text-xs uppercase tracking-wider hover:border-amber-500"
+                >
+                  Buy Tickets
+                </Link>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── SECONDARY EVENT CARD ─────────────────────────── */}
-        <div style={{
-          background: "rgba(18, 8, 42, 0.7)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 4,
-          border: "1px solid rgba(255,255,255,0.06)",
-          padding: "14px 16px",
-          marginBottom: 24,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-        }}>
-          {/* Date badge + info */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
-            {/* Calendar badge */}
-            <div style={{
-              background: "linear-gradient(135deg,#ec4899,#f97316)",
-              borderRadius: 4,
-              width: 48,
-              height: 50,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 0 15px rgba(236,72,153,0.4)",
-              flexShrink: 0,
-            }}>
-              <span style={{ fontSize: 9, fontWeight: 900, color: "#fff", letterSpacing: 1 }}>JUN</span>
-              <span style={{ fontSize: 20, fontWeight: 900, color: "#fff", lineHeight: 1, fontFamily: "monospace" }}>{NEXT_EVENT.dateShort}</span>
+        {/* Secondary Event Strip */}
+        <div className="bg-white dark:bg-[#14141C] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-zinc-950 text-amber-400 flex flex-col items-center justify-center shrink-0">
+              <span className="text-[9px] font-mono font-bold">{nextEvent.monthShort}</span>
+              <span className="text-lg font-black font-mono leading-none">{nextEvent.dateShort}</span>
             </div>
-
-            <div style={{ minWidth: 0 }}>
-              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: "#fff", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{NEXT_EVENT.title}</h3>
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(255,255,255,0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{NEXT_EVENT.location}</p>
+            <div className="min-w-0">
+              <h3 className="text-sm font-black uppercase truncate">{nextEvent.title}</h3>
+              <p className="text-xs text-zinc-500 truncate">{nextEvent.location}</p>
             </div>
           </div>
-
-          {/* CTA */}
           <button
-            onClick={() => { setSelectedEvent(NEXT_EVENT); setShowModal(true); }}
-            className="w-full sm:w-auto"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(236,72,153,0.4)",
-              borderRadius: 2,
-              padding: "9px 16px",
-              fontSize: 12,
-              fontWeight: 800,
-              textTransform: "uppercase",
-              letterSpacing: "0.15em",
-              color: "#f472b6",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              transition: "all 0.2s",
-            }}
+            onClick={() => setSelectedEvent(nextEvent)}
+            className="px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
           >
-            More Info
-            <ArrowRightIcon className="w-4 h-4" />
+            Inspect Event →
           </button>
         </div>
 
-        {/* ── MAIN CONTENT + SIDEBAR ─────────────────────────── */}
-        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_300px] gap-6 md:gap-8 items-start">
-          {/* ── LEFT: EVENT DETAILS ─────────────────────────── */}
-          <div>
-            <h2 style={{ fontSize: 18, fontWeight: 900, color: "#fff", marginBottom: 14, textTransform: "uppercase", letterSpacing: "-0.01em" }}>
-              Event Details: <span className="text-idol">{selectedEvent.title}</span>
+        {/* Main Content + Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8">
+            <h2 className="text-lg font-black uppercase tracking-tight mb-4">
+              Selected Event: <span className="text-idol">{selectedEvent.title}</span>
             </h2>
 
-            {/* Detail Card */}
-            <div style={{
-              background: "rgba(18, 8, 42, 0.8)",
-              borderRadius: 4,
-              border: "1px solid rgba(255,255,255,0.08)",
-              overflow: "hidden",
-              boxShadow: "0 8px 30px rgba(0,0,0,0.3)",
-            }}>
-              {/* Item banner & title */}
-              <div style={{
-                background: "linear-gradient(135deg, rgba(236,72,153,0.2) 0%, rgba(249,115,22,0.1) 100%)",
-                borderBottom: "1px solid rgba(255,255,255,0.06)",
-                padding: "20px 20px 14px",
-                textAlign: "center",
-                position: "relative",
-                overflow: "hidden",
-              }}>
-                <h3 style={{
-                  fontSize: 20,
-                  fontWeight: 900,
-                  color: "#fff",
-                  fontStyle: "italic",
-                  margin: "0 0 6px",
-                  textTransform: "uppercase",
-                }}>
-                  {selectedEvent.title}
-                </h3>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                  <span style={{ color: "#ec4899" }}>✦</span>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.7)", fontFamily: "monospace" }}>{selectedEvent.date}</span>
-                  <span style={{ color: "#f97316" }}>✦</span>
-                </div>
-              </div>
-
-              {/* Concert image — responsive 16:9 */}
-              <div style={{ padding: "0 16px" }}>
-                <div style={{ position: "relative", width: "100%", paddingTop: "56.25%", marginTop: 14, borderRadius: 2, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
-                  <img
-                    src={selectedEvent.image}
-                    alt={selectedEvent.title}
-                    style={{
-                      position: "absolute",
-                      top: 0, left: 0,
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Details */}
-              <div style={{ padding: "16px 20px" }}>
-                <h4 style={{ fontSize: 15, fontWeight: 800, color: "#fff", margin: "0 0 12px" }}>
-                  {selectedEvent.location}
-                </h4>
-
-                {/* Meta row */}
-                <div style={{
-                  display: "flex",
-                  gap: 16,
-                  flexWrap: "wrap",
-                  marginBottom: 12,
-                  paddingBottom: 12,
-                  borderBottom: "1px solid rgba(255,255,255,0.06)",
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
-                    <span style={{ color: "#ec4899" }}>
-                      <CalIcon className="w-4 h-4" />
-                    </span>
-                    Doors · {selectedEvent.date}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
-                    <span style={{ color: "#f97316" }}>
-                      <ClockIcon className="w-4 h-4" />
-                    </span>
-                    Start: {selectedEvent.doorTime}
-                  </div>
+            <div className="bg-white dark:bg-[#14141C] rounded-3xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+              <div className="p-6">
+                <div className="aspect-video rounded-2xl overflow-hidden mb-5 border border-zinc-200 dark:border-zinc-800">
+                  <img src={selectedEvent.image} alt={selectedEvent.title} className="w-full h-full object-cover" />
                 </div>
 
-                {/* Start location */}
-                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "rgba(255,255,255,0.6)", marginBottom: 14 }}>
-                  <span style={{ color: "#06b6d4" }}>
-                    <PinIcon className="w-4 h-4" />
+                <h3 className="text-lg font-black mb-2">{selectedEvent.location}</h3>
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed">
+                  {selectedEvent.desc}
+                </p>
+
+                <div className="flex flex-wrap gap-4 pb-4 mb-4 border-b border-zinc-100 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
+                  <span className="flex items-center gap-1.5">
+                    <FaCalendarAlt className="text-amber-500" /> {selectedEvent.date}
                   </span>
-                  Start at: {selectedEvent.location.split(",")[0]}, {selectedEvent.startTime}
+                  <span className="flex items-center gap-1.5">
+                    <FaClock className="text-amber-500" /> {selectedEvent.time}
+                  </span>
                 </div>
 
-                {/* Ticket cost row */}
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 10,
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.05)",
-                  padding: "10px 14px",
-                  borderRadius: 2,
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ color: "#ec4899" }}>
-                      <TicketIcon className="w-4 h-4" />
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF8F3] dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+                  <div className="flex items-center gap-2 text-xs">
+                    <FaTicketAlt className="text-amber-500" />
+                    <span className="text-zinc-500 uppercase font-bold">Mulai Dari:</span>
+                    <span className="font-mono font-black text-base text-amber-600 dark:text-amber-400">
+                      {selectedEvent.priceFrom}
                     </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "rgba(255,255,255,0.5)" }}>Ticket Cost:</span>
-                    <span style={{ fontSize: 14, fontWeight: 900, color: "#ec4899", fontFamily: "monospace" }}>{selectedEvent.ticketCost}</span>
                   </div>
-                  <button
-                    onClick={() => setShowModal(true)}
-                    className="shimmer-btn w-full sm:w-auto"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      background: "linear-gradient(135deg,#ec4899,#f97316)",
-                      border: "none",
-                      borderRadius: 2,
-                      padding: "9px 18px",
-                      fontSize: 12,
-                      fontWeight: 900,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.15em",
-                      color: "#fff",
-                      cursor: "pointer",
-                      boxShadow: "0 0 15px rgba(236,72,153,0.4)",
-                    }}
+                  <Link
+                    to={`/tickets/${selectedEvent.id}`}
+                    className="shimmer-btn px-6 py-2.5 bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2"
                   >
-                    Buy Tickets
-                    <ArrowRightIcon className="w-4 h-4" />
-                  </button>
+                    Buy Tickets <FaArrowRight size={10} />
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ── RIGHT: SIDEBAR ─────────────────────────── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-
-            {/* Event Information */}
-            <div style={{
-              background: "rgba(18, 8, 42, 0.8)",
-              borderRadius: 4,
-              border: "1px solid rgba(255,255,255,0.08)",
-              padding: "18px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-            }}>
-              <h3 style={{ fontSize: 14, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.05em", color: "#fff", margin: "0 0 12px" }}>
-                Event Information
+          <div className="lg:col-span-4 space-y-5">
+            <div className="bg-white dark:bg-[#14141C] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-xs font-mono font-black uppercase tracking-wider mb-3">
+                All Tour Dates
               </h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
-                  <span style={{ color: "#ec4899" }}><CalIcon className="w-4 h-4" /></span>
-                  {selectedEvent.date}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
-                  <span style={{ color: "#06b6d4" }}><PinIcon className="w-4 h-4" /></span>
-                  {selectedEvent.location}
-                </div>
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
-                  <span style={{ color: "#f97316", marginTop: 1 }}><ClockIcon className="w-4 h-4" /></span>
-                  <span>
-                    {selectedEvent.day}
-                    <br />
-                    Doors Open: {selectedEvent.doorTime}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowModal(true)}
-                className="shimmer-btn"
-                style={{
-                  marginTop: 14,
-                  width: "100%",
-                  background: "linear-gradient(135deg,#ec4899,#f97316)",
-                  border: "none",
-                  borderRadius: 2,
-                  padding: "11px",
-                  fontSize: 12,
-                  fontWeight: 900,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.15em",
-                  color: "#fff",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  boxShadow: "0 0 15px rgba(236,72,153,0.4)",
-                }}
-              >
-                Buy Tickets
-                <ArrowRightIcon className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Next Event */}
-            <div style={{
-              background: "rgba(18, 8, 42, 0.8)",
-              borderRadius: 4,
-              border: "1px solid rgba(255,255,255,0.08)",
-              padding: "18px",
-            }}>
-              <h3 style={{ fontSize: 13, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.05em", color: "#fff", margin: "0 0 12px" }}>
-                Next Event
-              </h3>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <img
-                  src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=80&q=80"
-                  alt={NEXT_EVENT.title}
-                  style={{ width: 44, height: 44, borderRadius: 2, objectFit: "cover", border: "1px solid rgba(255,255,255,0.1)", flexShrink: 0 }}
-                />
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 10, color: "#ec4899", textTransform: "uppercase", fontWeight: 700 }}>H5-R Live</p>
-                  <p style={{ margin: "2px 0", fontSize: 13, fontWeight: 800, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{NEXT_EVENT.title}</p>
-                  <p style={{ margin: 0, fontSize: 11, color: "rgba(255,255,255,0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{NEXT_EVENT.location}</p>
-                </div>
-              </div>
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "8px 10px",
-                background: "rgba(236,72,153,0.1)",
-                border: "1px solid rgba(236,72,153,0.3)",
-                borderRadius: 2,
-                fontSize: 11,
-                fontWeight: 700,
-                color: "#f472b6",
-                fontFamily: "monospace",
-              }}>
-                <CalIcon className="w-4 h-4" />
-                {NEXT_EVENT.date} at {NEXT_EVENT.doorTime}
+              <div className="space-y-2.5">
+                {eventsList.map((ev) => (
+                  <button
+                    key={ev.id}
+                    onClick={() => setSelectedEvent(ev)}
+                    className={`w-full text-left p-3 rounded-xl border transition-colors ${
+                      selectedEvent.id === ev.id
+                        ? "border-amber-500 bg-amber-50/70 dark:bg-amber-400/10"
+                        : "border-zinc-200 dark:border-zinc-800 hover:border-amber-400"
+                    }`}
+                  >
+                    <p className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-bold">{ev.date}</p>
+                    <p className="text-xs font-black line-clamp-1">{ev.title}</p>
+                    <p className="text-[11px] text-zinc-500 line-clamp-1">{ev.location}</p>
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Newsletter */}
-            <div style={{
-              background: "rgba(18, 8, 42, 0.8)",
-              borderRadius: 4,
-              border: "1px solid rgba(255,255,255,0.08)",
-              padding: "18px",
-            }}>
-              <h3 style={{ fontSize: 13, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.05em", color: "#fff", margin: "0 0 5px" }}>
-                Don't Miss Out!
+            <div className="bg-white dark:bg-[#14141C] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-xs font-mono font-black uppercase tracking-wider mb-1">
+                Pre-Sale Alerts
               </h3>
-              <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", margin: "0 0 10px", lineHeight: 1.5 }}>
-                Sign up for event updates and member pre-sales!
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                Dapatkan jadwal presale dan rilis tur terbaru lewat email.
               </p>
               {subscribed ? (
-                <div style={{
-                  background: "rgba(16, 185, 129, 0.15)",
-                  border: "1px solid rgba(16, 185, 129, 0.4)",
-                  color: "#34d399",
-                  borderRadius: 2,
-                  padding: "10px 14px",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  textAlign: "center",
-                  textTransform: "uppercase",
-                }}>
-                  ✓ Subscribed!
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold text-center">
+                  Terdaftar untuk notifikasi tur!
                 </div>
               ) : (
-                <form onSubmit={handleSubscribe} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <form onSubmit={handleSubscribe} className="space-y-2.5">
                   <input
                     type="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Your Email"
-                    style={{
-                      width: "100%",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      background: "rgba(255,255,255,0.04)",
-                      borderRadius: 2,
-                      padding: "9px 10px",
-                      fontSize: 12,
-                      outline: "none",
-                      color: "#fff",
-                      boxSizing: "border-box",
-                    }}
+                    placeholder="Email Anda"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs outline-none focus:border-amber-500"
                   />
                   <button
                     type="submit"
-                    style={{
-                      background: "linear-gradient(135deg,#ec4899,#f97316)",
-                      border: "none",
-                      borderRadius: 2,
-                      padding: "9px",
-                      fontSize: 11,
-                      fontWeight: 900,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      color: "#fff",
-                      cursor: "pointer",
-                      width: "100%",
-                    }}
+                    className="w-full py-2.5 rounded-xl bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 font-black text-xs uppercase tracking-wider cursor-pointer"
                   >
-                    Join
+                    Notify Me
                   </button>
                 </form>
               )}
             </div>
-
           </div>
         </div>
-
       </div>
 
-      {/* ── EVENT DETAIL MODAL ─────────────────────────── */}
+      {/* Modal */}
       {showModal && selectedEvent && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.85)",
-            zIndex: 100,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            backdropFilter: "blur(8px)",
+          className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowModal(false);
           }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
         >
-          <div
-            style={{
-              background: "#140b2e",
-              borderRadius: 4,
-              border: "1px solid rgba(236,72,153,0.3)",
-              maxWidth: 540,
-              width: "100%",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              boxShadow: "0 0 50px rgba(0,0,0,0.8), 0 0 30px rgba(236,72,153,0.2)",
-            }}
-          >
-            {/* Modal header image */}
-            <div style={{ position: "relative" }}>
-              <img
-                src={selectedEvent.image}
-                alt={selectedEvent.title}
-                style={{ width: "100%", height: 180, objectFit: "cover", display: "block" }}
-              />
-              <div style={{
-                position: "absolute",
-                inset: 0,
-                background: "linear-gradient(to bottom, transparent 40%, #140b2e)",
-              }} />
+          <div className="bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div className="relative h-48">
+              <img src={selectedEvent.image} alt={selectedEvent.title} className="w-full h-full object-cover" />
               <button
                 onClick={() => setShowModal(false)}
-                style={{
-                  position: "absolute",
-                  top: 12,
-                  right: 14,
-                  background: "rgba(0,0,0,0.6)",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  borderRadius: "50%",
-                  width: 32,
-                  height: 32,
-                  fontSize: 18,
-                  color: "#fff",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center"
               >
-                ×
+                <FaTimes size={12} />
               </button>
-              <div style={{ position: "absolute", bottom: 14, left: 16, right: 50 }}>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900, color: "#fff", textTransform: "uppercase", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedEvent.title}</h3>
-                <p style={{ margin: "3px 0 0", fontSize: 11, color: "#ec4899", fontFamily: "monospace" }}>{selectedEvent.date} · {selectedEvent.location}</p>
-              </div>
             </div>
-
-            {/* Modal body */}
-            <div style={{ padding: "18px 20px 22px" }}>
-              <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", lineHeight: 1.6, marginBottom: 16 }}>{selectedEvent.description}</p>
-
-              {/* Info grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 18 }}>
-                {[
-                  { icon: <CalIcon className="w-4 h-4" />, label: "Date", value: selectedEvent.date },
-                  { icon: <PinIcon className="w-4 h-4" />, label: "Location", value: selectedEvent.location },
-                  { icon: <ClockIcon className="w-4 h-4" />, label: "Doors Open", value: selectedEvent.doorTime },
-                  { icon: <TicketIcon className="w-4 h-4" />, label: "Ticket", value: selectedEvent.ticketCost },
-                ].map(({ icon, label, value }) => (
-                  <div key={label} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 2, padding: "9px 10px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#ec4899", marginBottom: 3 }}>
-                      {icon}
-                      <span style={{ fontSize: 10, fontWeight: 800, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{label}</span>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#fff", fontFamily: label === "Ticket" ? "monospace" : "inherit", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</p>
-                  </div>
-                ))}
+            <div className="p-6">
+              <h3 className="text-lg font-black uppercase mb-2">{selectedEvent.title}</h3>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-4">{selectedEvent.desc}</p>
+              <div className="grid grid-cols-2 gap-2 text-xs mb-5">
+                <div className="p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-400 block">Date</span>
+                  <strong>{selectedEvent.date}</strong>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-400 block">Price From</span>
+                  <strong className="font-mono text-amber-600 dark:text-amber-400">{selectedEvent.priceFrom}</strong>
+                </div>
               </div>
-
-              {/* Buttons */}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="flex gap-2">
                 <button
-                  className="shimmer-btn"
-                  style={{
-                    flex: 1,
-                    minWidth: 120,
-                    background: "linear-gradient(135deg,#ec4899,#f97316)",
-                    border: "none",
-                    borderRadius: 2,
-                    padding: "12px",
-                    fontSize: 12,
-                    fontWeight: 900,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.15em",
-                    color: "#fff",
-                    cursor: "pointer",
-                    boxShadow: "0 0 15px rgba(236,72,153,0.4)",
+                  onClick={() => {
+                    setShowModal(false);
+                    navigate(`/tickets/${selectedEvent.id}`);
                   }}
+                  className="flex-1 py-3 rounded-xl bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 font-black text-xs uppercase tracking-wider"
                 >
-                  🎫 Buy Tickets
+                  Pilih Tiket Sekarang
                 </button>
                 <button
                   onClick={() => setShowModal(false)}
-                  style={{
-                    padding: "12px 18px",
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: 2,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: "rgba(255,255,255,0.6)",
-                    cursor: "pointer",
-                  }}
+                  className="px-5 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
                 >
-                  Close
+                  Tutup
                 </button>
               </div>
             </div>

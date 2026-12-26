@@ -1,35 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Base ─────────────────────────────────────────── */
 @layer base {
   html {
     scroll-behavior: smooth;
   }
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #fffdf0;
-    color: #0f0f0f;
+    background-color: #FAF8F3;
+    color: #111115;
     overflow-x: hidden;
-    transition: background-color 0.4s ease, color 0.4s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
   html.dark body {
-    background-color: #0f0a1e;
-    color: #f8fafc;
+    background-color: #0B0B10;
+    color: #F4F4F5;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   }
   ::selection {
-    background: rgba(236, 72, 153, 0.3);
-    color: #fce7f3;
+    background: rgba(245, 158, 11, 0.28);
+    color: inherit;
   }
-  /* Prevent horizontal overflow globally */
   *, *::before, *::after {
     box-sizing: border-box;
   }
@@ -39,628 +37,97 @@
   }
 }
 
-/* ─── Custom Scrollbar ──────────────────────────────── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: #0f0a1e; }
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #F3EFE6; }
+html.dark ::-webkit-scrollbar-track { background: #0B0B10; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #ec4899, #f97316);
+  background: #D4D4D8;
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
+html.dark ::-webkit-scrollbar-thumb { background: #27272A; }
+::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
 
-/* ─── Utility Classes ───────────────────────────────── */
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* Hide scrollbars utility */
+.scrollbar-hide, .no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
-/* 3D Flip Card */
+/* 3D Flip Card utilities */
 .perspective-1000 { perspective: 1000px; }
 .transform-style-3d { transform-style: preserve-3d; }
 .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .rotate-y-180 { transform: rotateY(180deg); }
 
-/* ─── Responsive Container Helpers ─────────────────── */
-.section-pad {
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-@media (min-width: 640px) {
-  .section-pad { padding-left: 1.5rem; padding-right: 1.5rem; }
-}
-@media (min-width: 1024px) {
-  .section-pad { padding-left: 2rem; padding-right: 2rem; }
-}
-@media (min-width: 1280px) {
-  .section-pad { padding-left: 3rem; padding-right: 3rem; }
-}
-
-/* ─── Idol-specific Utilities ───────────────────────── */
-
-/* Pink Neon Glow Text */
-.text-idol-glow {
-  text-shadow: 0 0 20px rgba(236, 72, 153, 0.8), 0 0 40px rgba(236, 72, 153, 0.4);
-}
-
-/* Orange Glow Text */
-.text-orange-glow {
-  text-shadow: 0 0 20px rgba(249, 115, 22, 0.8), 0 0 40px rgba(249, 115, 22, 0.3);
-}
-
-/* Cyan Glow Text */
-.text-cyan-glow {
-  text-shadow: 0 0 20px rgba(6, 182, 212, 0.8), 0 0 40px rgba(6, 182, 212, 0.3);
-}
-
-/* Gold Text Gradient */
-.text-gold {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 40%, #f59e0b 70%, #d97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Idol gradient text (pink -> orange) */
+/* Editorial Accent Highlight */
 .text-idol {
-  background: linear-gradient(135deg, #ec4899 0%, #f97316 100%);
+  background: linear-gradient(120deg, #D97706 0%, #E11D48 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+html.dark .text-idol {
+  background: linear-gradient(120deg, #FACC15 0%, #FB7185 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* ─── Glassmorphism (Dark & Light) ──────────────────── */
-.glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-.glass-dark {
-  background: rgba(15, 10, 30, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(236, 72, 153, 0.15);
-}
-.glass-pink {
-  background: rgba(236, 72, 153, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(236, 72, 153, 0.2);
-}
-.glass-idol {
-  background: rgba(15, 10, 30, 0.6);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(236, 72, 153, 0.12);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-/* ─── Stage/Card Borders ────────────────────────────── */
-.border-idol {
-  border: 1px solid rgba(236, 72, 153, 0.25);
-}
-.corner-idol {
+/* Subtle CTA Shimmer */
+.shimmer-btn {
   position: relative;
+  overflow: hidden;
 }
-.corner-idol::before,
-.corner-idol::after {
-  content: '';
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-color: rgba(236, 72, 153, 0.6);
-  border-style: solid;
-}
-.corner-idol::before {
-  top: 8px; left: 8px;
-  border-width: 2px 0 0 2px;
-}
-.corner-idol::after {
-  bottom: 8px; right: 8px;
-  border-width: 0 2px 2px 0;
-}
-
-/* ─── Shimmer Button ────────────────────────────────── */
-.shimmer-btn { position: relative; overflow: hidden; }
 .shimmer-btn::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
   transform: skewX(-15deg) translateX(-120%);
+  pointer-events: none;
 }
 .shimmer-btn:hover::after {
   animation: shimmer-sweep 0.65s ease-out forwards;
 }
 
-/* ─── Idol Star Particles ───────────────────────────── */
-.star-particle {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  background: white;
-  border-radius: 50%;
-}
-
-/* ─── Holographic Card Effect ───────────────────────── */
-.holo-card {
-  background: linear-gradient(
-    105deg,
-    rgba(236, 72, 153, 0.05) 0%,
-    rgba(249, 115, 22, 0.05) 25%,
-    rgba(6, 182, 212, 0.05) 50%,
-    rgba(236, 72, 153, 0.05) 75%,
-    rgba(249, 115, 22, 0.05) 100%
-  );
-  background-size: 200% 200%;
-}
-.holo-card:hover {
-  animation: holographic 2s ease infinite;
-}
-
-/* ─── Keyframe definitions ──────────────────────────── */
-@keyframes holographic {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes shimmer-sweep {
-  from { transform: skewX(-15deg) translateX(-120%); }
-  to { transform: skewX(-15deg) translateX(220%); }
-}
-
-/* ─── Section Dividers ──────────────────────────────── */
+/* Hairline Divider */
 .idol-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.4), rgba(249, 115, 22, 0.4), transparent);
+  background: linear-gradient(90deg, #F59E0B, #E11D48, transparent);
 }
 
-/* ─── Idol Badge ─────────────────────────────────────── */
+/* Editorial Section Pill */
 .badge-idol {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 14px;
+  padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(236, 72, 153, 0.3);
-  background: rgba(236, 72, 153, 0.08);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  background: rgba(250, 204, 21, 0.14);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #f9a8d4;
+  color: #92400E;
+}
+html.dark .badge-idol {
+  border-color: rgba(250, 204, 21, 0.3);
+  background: rgba(250, 204, 21, 0.1);
+  color: #FACC15;
 }
 
-/* animate-float legacy */
-.animate-float { animation: float-idol 6s ease-in-out infinite; }
-@keyframes float-idol {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-12px) rotate(1deg); }
-  66% { transform: translateY(-6px) rotate(-1deg); }
-}
-
-.animate-glow { animation: idol-glow 3s ease-in-out infinite; }
-@keyframes idol-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(236, 72, 153, 0.7), 0 0 80px rgba(236, 72, 153, 0.2); }
-}
-
-.animate-fade-up { animation: fade-up 0.6s ease-out forwards; }
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-slide-right { animation: slide-in-right 0.5s ease-out forwards; }
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(30px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.animate-marquee { animation: marquee-scroll 25s linear infinite; }
-@keyframes marquee-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-scale-in { animation: scale-in 0.4s ease-out forwards; }
-@keyframes scale-in {
-  from { transform: scale(0.92); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.animate-orb { animation: orb-move 8s ease-in-out infinite; }
-@keyframes orb-move {
-  0%, 100% { transform: translate(0%, 0%) scale(1); }
-  33% { transform: translate(5%, 8%) scale(1.05); }
-  66% { transform: translate(-4%, 4%) scale(0.97); }
-}
-
-.animate-twinkle { animation: twinkle 2s ease-in-out infinite; }
-@keyframes twinkle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.2; transform: scale(0.6); }
-}
-
-/* Stage light keyframe */
-@keyframes stage-light {
-  0%, 100% { opacity: 0.2; transform: rotate(-3deg); }
-  50% { opacity: 0.35; transform: rotate(3deg); }
-}
-
-/* ─── Mobile-first Global Layout Fixes ──────────────── */
-
-/* Prevent overflow on all pages */
 .min-h-screen {
   min-height: 100dvh;
 }
 
-/* Safe area padding for notched devices */
-@supports (padding: env(safe-area-inset-bottom)) {
-  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-}
-
-/* Section spacing — consistent across pages */
-.section-y { padding-top: 4rem; padding-bottom: 4rem; }
-@media (min-width: 768px) {
-  .section-y { padding-top: 6rem; padding-bottom: 6rem; }
-}
-
-/* Cards never overflow their containers */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-@media (min-width: 640px) {
-  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* Horizontal scroll containers */
-.scroll-x-container {
-  display: flex;
-  overflow-x: auto;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scroll-x-container::-webkit-scrollbar { display: none; }
-
-/* Snap scroll items */
-.snap-item {
-  flex-shrink: 0;
-  scroll-snap-align: start;
-}
-
-/* Mobile button full width helper */
-@media (max-width: 639px) {
-  .btn-responsive {
-    width: 100%;
-    justify-content: center;
+@media print {
+  header, footer, .print\:hidden {
+    display: none !important;
   }
-}
-
-/* ─── Light Mode Styles — Yellow/White/Black Theme ─────── */
-
-/* Selection highlight */
-html.light ::selection {
-  background: rgba(251, 191, 36, 0.35) !important;
-  color: #0f0f0f !important;
-}
-
-/* Scrollbar */
-html.light ::-webkit-scrollbar-track {
-  background: #f5f0d0;
-}
-html.light ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #fbbf24, #f59e0b) !important;
-}
-
-/* Body */
-html.light body {
-  background-color: #fffdf0 !important;
-  color: #0f0f0f !important;
-}
-
-/* Base dark backgrounds → warm white/yellow */
-html.light .bg-\[\#0f0a1e\],
-html.light [style*="background: #0f0a1e"],
-html.light [style*="background-color: #0f0a1e"],
-html.light [style*="background: rgb(15, 10, 30)"] {
-  background-color: #fffdf0 !important;
-  color: #0f0f0f !important;
-}
-
-html.light .bg-\[\#070412\] {
-  background-color: #fffae8 !important;
-}
-
-html.light .bg-\[\#0a0614\] {
-  background-color: #ffffff !important;
-  border-top-color: rgba(251, 191, 36, 0.4) !important;
-}
-
-html.light .bg-\[\#0b0616\]\/90 {
-  background-color: rgba(255, 253, 240, 0.97) !important;
-  border-color: rgba(251, 191, 36, 0.3) !important;
-}
-
-html.light .bg-\[\#12082a\],
-html.light .bg-\[\#12082a\]\/80,
-html.light .bg-\[\#12082a\]\/90,
-html.light .bg-\[\#140b2e\],
-html.light .bg-\[\#140b2e\]\/80,
-html.light .bg-\[\#140b2e\]\/90,
-html.light .bg-\[\#160a2c\]\/80,
-html.light .bg-\[\#160a2e\] {
-  background-color: #ffffff !important;
-  border-color: rgba(251, 191, 36, 0.3) !important;
-  box-shadow: 0 4px 20px rgba(251, 191, 36, 0.08) !important;
-}
-
-/* Glass cards → frosted yellow-white */
-html.light .glass-dark {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1px solid rgba(251, 191, 36, 0.4) !important;
-  box-shadow: 0 10px 30px rgba(251, 191, 36, 0.15) !important;
-}
-
-html.light .glass-idol {
-  background: rgba(255, 253, 240, 0.97) !important;
-  border: 1px solid rgba(251, 191, 36, 0.4) !important;
-  box-shadow: 0 12px 40px rgba(251, 191, 36, 0.18) !important;
-}
-
-html.light .glass {
-  background: rgba(255, 255, 255, 0.75) !important;
-  border: 1px solid rgba(251, 191, 36, 0.25) !important;
-}
-
-/* Text adaptations → black & high contrast */
-html.light .text-white {
-  color: #0f0f0f !important;
-}
-html.light .text-white\/95,
-html.light .text-white\/90 { color: #0f0f0f !important; }
-html.light .text-white\/85,
-html.light .text-white\/80 { color: rgba(15, 15, 15, 0.9) !important; }
-html.light .text-white\/70 { color: rgba(15, 15, 15, 0.82) !important; }
-html.light .text-white\/60 { color: rgba(15, 15, 15, 0.75) !important; }
-html.light .text-white\/50 { color: rgba(15, 15, 15, 0.68) !important; }
-html.light .text-white\/40 { color: rgba(15, 15, 15, 0.6) !important; }
-html.light .text-white\/30 { color: rgba(15, 15, 15, 0.5) !important; }
-html.light .text-white\/25,
-html.light .text-white\/20 { color: rgba(15, 15, 15, 0.4) !important; }
-html.light .text-white\/10 { color: rgba(15, 15, 15, 0.3) !important; }
-
-/* Section headings & accent text → yellow gold */
-html.light .text-pink-400,
-html.light .text-pink-300,
-html.light .text-pink-500 {
-  color: #d97706 !important;
-}
-html.light .text-orange-400,
-html.light .text-orange-300,
-html.light .text-orange-500 {
-  color: #f59e0b !important;
-}
-html.light .text-pink-400\/70,
-html.light .text-pink-400\/80,
-html.light .text-pink-400\/60,
-html.light .text-pink-400\/50,
-html.light .text-pink-400\/40 {
-  color: #b45309 !important;
-}
-
-/* Golden yellow text readability on light backgrounds */
-html.light [style*="color: rgb(251, 191, 36)"],
-html.light [style*="color: #fbbf24"] {
-  color: #b45309 !important;
-}
-
-/* Keep White Text on Gradient Buttons, Badges & Overlays (excluding text-clip gradients) */
-html.light .shimmer-btn,
-html.light .shimmer-btn *,
-html.light button.bg-gradient-to-r,
-html.light button.bg-gradient-to-r *,
-html.light a.bg-gradient-to-r,
-html.light a.bg-gradient-to-r *,
-html.light .bg-pink-500,
-html.light .bg-pink-500 *,
-html.light .force-text-white,
-html.light .force-text-white *,
-html.light .dark-stage .text-white,
-html.light .dark-stage h1.text-white,
-html.light .dark-stage h2.text-white,
-html.light .dark-stage h3.text-white,
-html.light .dark-stage h4.text-white,
-html.light [data-stage="dark"] .text-white,
-html.light [data-stage="dark"] h1,
-html.light [data-stage="dark"] h2,
-html.light [data-stage="dark"] h3 {
-  color: #ffffff !important;
-}
-
-/* Ensure gradient text is always transparent with background clip */
-html.light .bg-clip-text,
-html.light [class*="bg-clip-text"] {
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
-}
-
-/* Override gradient buttons to yellow-black palette */
-html.light .shimmer-btn,
-html.light button.bg-gradient-to-r.from-pink-500,
-html.light a.bg-gradient-to-r.from-pink-500 {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important;
-  border-color: #f59e0b !important;
-}
-
-/* Hero section gradient overrides for light mode */
-html.light section[class*="from-[#160a2e]"],
-html.light .bg-gradient-to-b.from-\[\#160a2e\].to-\[\#0f0a1e\],
-html.light .from-\[\#160a2e\] {
-  background: linear-gradient(180deg, #fff7ed 0%, #fffdf0 100%) !important;
-  border-bottom-color: rgba(251, 191, 36, 0.35) !important;
-}
-
-html.light .from-\[\#0f0a1e\].via-\[\#0f0a1e\]\/60 {
-  background: linear-gradient(to top, #fffdf0 0%, rgba(255, 253, 240, 0.75) 60%, transparent 100%) !important;
-}
-
-/* Border adaptations → yellow */
-html.light .border-white\/10 {
-  border-color: rgba(251, 191, 36, 0.2) !important;
-}
-html.light .border-white\/5 {
-  border-color: rgba(251, 191, 36, 0.12) !important;
-}
-html.light .border-white\/20 {
-  border-color: rgba(251, 191, 36, 0.3) !important;
-}
-html.light .border-pink-500\/20,
-html.light .border-pink-500\/30 {
-  border-color: rgba(251, 191, 36, 0.35) !important;
-}
-
-/* Background pill/subtle areas → soft yellow */
-html.light .bg-white\/5,
-html.light .bg-white\/\[0\.04\],
-html.light .bg-white\/\[0\.03\],
-html.light .bg-white\/\[0\.02\] {
-  background-color: rgba(251, 191, 36, 0.08) !important;
-  border-color: rgba(251, 191, 36, 0.25) !important;
-}
-
-/* Badge idol in light → yellow style */
-html.light .badge-idol {
-  border-color: rgba(251, 191, 36, 0.5) !important;
-  background: rgba(251, 191, 36, 0.15) !important;
-  color: #92400e !important;
-}
-html.light .badge-idol * {
-  color: #92400e !important;
-}
-
-/* Glow text in light → yellow glow */
-html.light .text-idol-glow {
-  text-shadow: 0 0 20px rgba(251, 191, 36, 0.7), 0 0 40px rgba(251, 191, 36, 0.35) !important;
-}
-
-/* Divider in light → yellow */
-html.light .idol-divider {
-  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.5), rgba(245, 158, 11, 0.5), transparent) !important;
-}
-
-/* Header in light mode → Vibrant Yellow Stage Theme */
-html.light header {
-  background-color: #fbbf24 !important;
-  background: linear-gradient(to right, #facc15, #fbbf24, #f59e0b) !important;
-  border-bottom: 2px solid rgba(180, 83, 9, 0.35) !important;
-  box-shadow: 0 4px 25px rgba(245, 158, 11, 0.25) !important;
-}
-
-html.light header nav a:not(.nav-pill-btn) {
-  color: #0f0f0f !important;
-  font-weight: 800 !important;
-}
-html.light header nav a:not(.nav-pill-btn):hover {
-  color: #78350f !important;
-}
-
-/* Nav Fan Club pill button: crisp black background with vibrant yellow text */
-html.light header nav a.nav-pill-btn,
-html.light .nav-pill-btn {
-  background-color: #0f0f0f !important;
-  color: #fbbf24 !important;
-  border-color: rgba(0, 0, 0, 0.9) !important;
-  font-weight: 900 !important;
-}
-html.light header nav a.nav-pill-btn:hover,
-html.light .nav-pill-btn:hover {
-  background-color: #000000 !important;
-  color: #fef08a !important;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
-}
-
-/* Footer in light mode → Yellow stage theme matching header */
-html.light footer {
-  background-color: #fbbf24 !important;
-  background: linear-gradient(180deg, #facc15 0%, #fbbf24 100%) !important;
-  border-top: 2px solid rgba(180, 83, 9, 0.35) !important;
-  color: #0f0f0f !important;
-}
-html.light footer .text-white,
-html.light footer .text-slate-200 {
-  color: #0f0f0f !important;
-}
-html.light footer .text-white\/60,
-html.light footer .text-white\/70,
-html.light footer .text-white\/80,
-html.light footer .text-white\/40,
-html.light footer .text-white\/50,
-html.light footer .text-white\/30,
-html.light footer .text-white\/20 {
-  color: rgba(15, 15, 15, 0.75) !important;
-}
-html.light footer a {
-  color: #1f1f1f !important;
-}
-html.light footer a:hover {
-  color: #78350f !important;
-}
-
-/* Animate glow → yellow in light mode */
-html.light .animate-glow {
-  animation: idol-glow-yellow 3s ease-in-out infinite !important;
-}
-@keyframes idol-glow-yellow {
-  0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
-  50%       { box-shadow: 0 0 40px rgba(251, 191, 36, 0.7), 0 0 80px rgba(251, 191, 36, 0.2); }
-}
-
-/* Card hover border → yellow */
-html.light .hover\:border-pink-500\/40:hover {
-  border-color: rgba(251, 191, 36, 0.5) !important;
-}
-
-/* Ticker tape in light */
-html.light .bg-black {
-  background-color: #111111 !important;
-}
-
-/* Dark bg inside sections — light mode fix */
-html.light section[style*="background"],
-html.light div[style*="background: linear-gradient"] {
-  background: #fffdf0 !important;
-  color: #0f0f0f !important;
-}
-
-/* Inline dark backgrounds override */
-html.light [style*="background: linear-gradient(180deg, #0f0a1e"],
-html.light [style*="background: linear-gradient(180deg, #12082a"],
-html.light [style*="background: linear-gradient(135deg, #12082a"],
-html.light [style*="background: linear-gradient(160deg, #0f0a1e"] {
-  background: linear-gradient(180deg, #fffdf0, #fffae8) !important;
-}
-
-/* Hero section light override */
-html.light [style*="background: 'linear-gradient(160deg, #0f0a1e"] {
-  background: linear-gradient(160deg, #fffdf0 0%, #fffae8 40%, #ffffff 100%) !important;
-}
-
-/* Splash screen stars hidden in light */
-html.light .star-particle {
-  opacity: 0.3;
-  background: #fbbf24;
-}
-
-/* Mobile drawer in light */
-html.light .fixed.bg-black\/80 {
-  background: rgba(15, 15, 15, 0.7) !important;
 }

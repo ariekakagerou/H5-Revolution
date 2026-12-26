@@ -1,57 +1,52 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
-import { 
-  FaArrowLeft, 
-  FaBluetooth, 
-  FaBluetoothB, 
-  FaBolt, 
-  FaMusic, 
-  FaBatteryFull, 
-  FaSlidersH, 
-  FaExpand, 
-  FaCompress, 
+import {
+  FaArrowLeft,
+  FaBluetooth,
+  FaBolt,
+  FaBatteryFull,
+  FaPowerOff,
+  FaSun,
   FaStar,
-  FaCheckCircle,
-  FaSyncAlt
+  FaBroadcastTower,
+  FaLightbulb,
 } from "react-icons/fa";
 import SEO from "../components/SEO";
+import { MEMBERS } from "../data/idolData";
+
+const Lightstick3D = lazy(() => import("../components/Lightstick3D"));
 
 const MEMBER_THEMES = [
-  { id: "yuki", name: "Yuki Tanaka", color: "#ec4899", glow: "rgba(236, 72, 153, 0.9)", role: "Center / Main Vocal", label: "Cherry Pink" },
-  { id: "sakura", name: "Sakura Yamamoto", color: "#06b6d4", glow: "rgba(6, 182, 212, 0.9)", role: "Lead Vocal", label: "Cyber Cyan" },
-  { id: "rin", name: "Rin Hoshizora", color: "#f97316", glow: "rgba(249, 115, 22, 0.9)", role: "Main Dancer", label: "Solar Orange" },
-  { id: "aoi", name: "Aoi Kirishima", color: "#a855f7", glow: "rgba(168, 85, 247, 0.9)", role: "Visual / Rap", label: "Hyper Violet" },
-  { id: "mei", name: "Mei Ling", color: "#10b981", glow: "rgba(16, 185, 129, 0.9)", role: "Sub Vocal", label: "Emerald Laser" },
-  { id: "all", name: "H5 Group Stage", color: "#f59e0b", glow: "rgba(245, 158, 11, 0.9)", role: "Concert Finale", label: "Radiant Gold" }
+  ...MEMBERS.map((m) => ({
+    id: m.slug,
+    name: m.name,
+    color: m.colorHex,
+    role: m.position,
+    label: m.memberColor,
+  })),
+  {
+    id: "all",
+    name: "H5 Group Finale",
+    color: "#FACC15",
+    role: "All 5 Members",
+    label: "Stage Gold",
+  },
 ];
 
 const LIGHT_MODES = [
-  { id: "steady", label: "Steady On", icon: "💡", desc: "Cahaya konstan tanpa kedip" },
-  { id: "pulse", label: "Breathing", icon: "✨", desc: "Denyut halus berirama" },
-  { id: "strobe", label: "High Strobe", icon: "⚡", desc: "Kedipan cepat konser" },
-  { id: "rainbow", label: "Rainbow Flow", icon: "🌈", desc: "Pergantian warna dinamis" },
-  { id: "stage_sync", label: "Concert Sync", icon: "📡", desc: "Tersambung ke panggung konser" }
+  { id: "steady", label: "Steady On", Icon: FaLightbulb, desc: "Cahaya konstan tanpa kedip" },
+  { id: "pulse", label: "Breathing", Icon: FaStar, desc: "Denyut halus berirama" },
+  { id: "strobe", label: "Concert Strobe", Icon: FaBolt, desc: "Kedipan cepat mengikuti beat" },
+  { id: "stage_sync", label: "Stage Sync", Icon: FaBroadcastTower, desc: "Sinkronisasi sinyal panggung" },
 ];
 
 const LightstickController = () => {
   const [selectedTheme, setSelectedTheme] = useState(MEMBER_THEMES[0]);
   const [activeMode, setActiveMode] = useState("pulse");
-  const [brightness, setBrightness] = useState(90);
+  const [brightness, setBrightness] = useState(95);
   const [isConnected, setIsConnected] = useState(true);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isPowerOn, setIsPowerOn] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  // Audio beat simulation pulse
-  const [beatPulse, setBeatPulse] = useState(false);
-
-  useEffect(() => {
-    if (!isPowerOn) return;
-    const interval = setInterval(() => {
-      setBeatPulse(prev => !prev);
-    }, activeMode === "strobe" ? 250 : activeMode === "pulse" ? 1200 : 800);
-    return () => clearInterval(interval);
-  }, [activeMode, isPowerOn]);
 
   const handleToggleBluetooth = () => {
     if (isConnected) {
@@ -61,171 +56,123 @@ const LightstickController = () => {
       setTimeout(() => {
         setIsConnecting(false);
         setIsConnected(true);
-      }, 1500);
-    }
-  };
-
-  const getLightstickAnimation = () => {
-    if (!isPowerOn) return "";
-    switch (activeMode) {
-      case "pulse":
-        return "animate-pulse";
-      case "strobe":
-        return "animate-ping";
-      case "rainbow":
-        return "animate-spin-slow";
-      default:
-        return "";
+      }, 1000);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#070312] text-white pt-24 pb-20 font-inter relative overflow-hidden select-none">
-      <SEO title="Virtual Lightstick V2 Controller" description="Kontrol dan sinkronisasi lightstick konser resmi H5-Revolution melalui smartphone." />
-
-      {/* Dynamic Ambient Background Glow matched with active member color */}
-      <div 
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[550px] h-[550px] rounded-full blur-[160px] pointer-events-none transition-all duration-700 opacity-40"
-        style={{ 
-          backgroundColor: isPowerOn ? selectedTheme.color : "transparent"
-        }}
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 pt-24 pb-20 font-inter select-none">
+      <SEO
+        title="Virtual Lightstick V2 3D Controller"
+        description="Kontrol dan sinkronisasi warna 3D lightstick konser resmi H5-Revolution."
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
-
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-pink-900/30">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <Link 
-              to="/shop" 
-              className="w-9 h-9 rounded-md bg-white/5 border border-white/10 hover:border-pink-500/50 hover:bg-pink-500/10 flex items-center justify-center text-white/70 hover:text-pink-400 transition-all"
+            <Link
+              to="/shows"
+              className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500 flex items-center justify-center"
             >
               <FaArrowLeft size={13} />
             </Link>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-pink-400 font-bold flex items-center gap-1.5">
-                <FaBolt size={10} /> BLUETOOTH CONCERT SYNC APP
+              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1.5">
+                <FaBolt size={10} /> 3D BLUETOOTH CONCERT SYNC
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight text-white">
-                Lightstick <span className="text-idol">Controller</span>
+              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight">
+                Lightstick <span className="text-idol">3D Controller</span>
               </h1>
             </div>
           </div>
 
-          {/* Bluetooth Status Indicator */}
-          <div className="flex items-center gap-3 self-start sm:self-auto">
+          <div className="flex items-center gap-2.5 self-start sm:self-auto">
             <button
               onClick={handleToggleBluetooth}
               disabled={isConnecting}
-              className={`px-3.5 py-1.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                isConnected 
-                  ? "bg-cyan-500/20 border-cyan-500/40 text-cyan-300 shadow-md shadow-cyan-500/20" 
-                  : "bg-white/5 border-white/10 text-white/50 hover:text-white"
+              className={`px-3.5 py-2 rounded-xl border text-xs font-mono font-bold flex items-center gap-2 transition-colors cursor-pointer ${
+                isConnected
+                  ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                  : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500"
               }`}
             >
-              <FaBluetooth size={12} className={isConnecting ? "animate-spin" : isConnected ? "text-cyan-400" : ""} />
-              <span>{isConnecting ? "Menghubungkan..." : isConnected ? "STAGE CONNECTED" : "CONNECT STAGE"}</span>
+              <FaBluetooth size={12} className={isConnecting ? "animate-spin" : ""} />
+              <span>{isConnecting ? "Connecting..." : isConnected ? "STAGE CONNECTED" : "CONNECT STAGE"}</span>
             </button>
 
-            <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl text-xs font-mono text-emerald-400">
-              <FaBatteryFull size={14} />
+            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-3 py-2 rounded-xl text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+              <FaBatteryFull size={13} />
               <span>98%</span>
             </div>
           </div>
         </div>
 
-        {/* ─── Main Controller Grid ───────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          
-          {/* LEFT: 3D Interactive Virtual Lightstick Hardware Visual (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-2xl relative">
-            
-            {/* Top Light Bulb Sphere */}
-            <div className="relative mb-6">
-              <div 
-                className={`w-44 h-44 sm:w-52 sm:h-52 rounded-full border-4 border-white/20 flex items-center justify-center transition-all duration-500 relative cursor-pointer ${getLightstickAnimation()}`}
-                style={{
-                  backgroundColor: isPowerOn ? selectedTheme.color : "#1f1833",
-                  boxShadow: isPowerOn 
-                    ? `0 0 ${brightness}px ${selectedTheme.glow}, inset 0 0 40px rgba(255,255,255,0.6)`
-                    : "none"
-                }}
-                onClick={() => setIsPowerOn(!isPowerOn)}
-                title="Klik untuk on/off lightstick"
-              >
-                {/* Center Core H5 Hologram Logo */}
-                <div className="w-20 h-20 rounded-full bg-black/40 backdrop-blur-md border border-white/40 flex flex-col items-center justify-center text-center shadow-lg">
-                  <span className="font-outfit font-black text-xl tracking-tighter text-white drop-shadow-md">
-                    H5
-                  </span>
-                  <span className="text-[7px] font-mono text-white/80 uppercase tracking-widest">
-                    V2 STAGE
-                  </span>
-                </div>
-              </div>
-
-              {/* Holographic Ring Arc */}
-              <div 
-                className="absolute -inset-3 rounded-full border border-dashed border-white/30 pointer-events-none animate-spin-slow opacity-60"
-              />
-            </div>
-
-            {/* Lightstick Handle Shaft */}
-            <div className="w-14 h-40 bg-gradient-to-b from-[#241740] via-[#140b2a] to-[#0d071a] rounded-2xl border border-white/10 flex flex-col items-center justify-between py-4 shadow-xl relative">
-              <div className="w-6 h-6 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
-                <span className="w-2 h-2 rounded-full bg-pink-500 animate-ping" />
-              </div>
-
-              {/* Power Switch on Handle */}
+          {/* Interactive 3D Lightstick Pod */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-between p-5 sm:p-6 rounded-3xl bg-zinc-950 text-white border border-zinc-800 shadow-xl overflow-hidden">
+            <div className="w-full flex items-center justify-between mb-1">
+              <span className="px-2.5 py-1 rounded-md bg-amber-400/15 border border-amber-400/30 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                3D MODEL V2
+              </span>
               <button
+                type="button"
                 onClick={() => setIsPowerOn(!isPowerOn)}
-                className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all shadow-md cursor-pointer ${
-                  isPowerOn 
-                    ? "bg-gradient-to-tr from-pink-500 to-orange-500 border-white text-white shadow-pink-500/50" 
-                    : "bg-white/10 border-white/20 text-white/40"
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold uppercase flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                  isPowerOn
+                    ? "bg-amber-400 text-zinc-950 border-amber-400"
+                    : "bg-zinc-900 text-zinc-400 border-zinc-700"
                 }`}
-                title="Power On / Off"
               >
-                ⏻
+                <FaPowerOff size={10} />
+                <span>{isPowerOn ? "POWER ON" : "POWER OFF"}</span>
               </button>
-
-              <span className="text-[8px] font-mono tracking-widest text-white/30 uppercase rotate-90 origin-center">
-                H5-REV
-              </span>
             </div>
 
-            <div className="mt-6 text-center">
-              <span className="font-bold text-sm text-white block">
-                {isPowerOn ? selectedTheme.name : "Lightstick Mati"}
+            <Suspense
+              fallback={
+                <div className="w-full h-[380px] flex items-center justify-center text-xs font-mono text-zinc-400">
+                  Memuat model 3D Lightstick...
+                </div>
+              }
+            >
+              <Lightstick3D
+                colorHex={selectedTheme.color}
+                isPowerOn={isPowerOn}
+                mode={activeMode}
+                brightness={brightness}
+                onTogglePower={() => setIsPowerOn((prev) => !prev)}
+                className="w-full h-[360px] sm:h-[400px]"
+              />
+            </Suspense>
+
+            <div className="mt-3 text-center">
+              <span className="font-bold text-sm block">
+                {isPowerOn ? selectedTheme.name : "Lightstick Nonaktif"}
               </span>
-              <span className="text-xs font-mono text-pink-400">
-                {isPowerOn ? `${selectedTheme.label} • Mode ${activeMode.toUpperCase()}` : "Tekan tombol power untuk menyalakan"}
+              <span className="text-xs font-mono text-amber-400">
+                {isPowerOn
+                  ? `${selectedTheme.label} • ${activeMode.toUpperCase()}`
+                  : "Tekan tombol daya untuk menyalakan"}
               </span>
             </div>
-
           </div>
 
-          {/* RIGHT: Member Palettes & Control Deck (7 cols) */}
+          {/* Controls */}
           <div className="lg:col-span-7 space-y-6">
-
-            {/* Member Color Selector */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/5">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div>
-                  <h3 className="text-sm font-black font-outfit uppercase tracking-wider text-white">
+                  <h2 className="text-sm font-black font-outfit uppercase tracking-wider">
                     Pilih Warna Member (Oshi Color)
-                  </h3>
-                  <p className="text-[11px] text-white/40">Ganti warna panggung sesuai member favorit Anda</p>
+                  </h2>
+                  <p className="text-xs text-zinc-500">Sesuaikan warna lampu 3D dengan 5 member resmi</p>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/30 font-bold">
-                  OFFICIAL PRESETS
-                </span>
+                <span className="badge-idol">PRESETS</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {MEMBER_THEMES.map((theme) => {
                   const isSelected = selectedTheme.id === theme.id;
-
                   return (
                     <button
                       key={theme.id}
@@ -233,19 +180,19 @@ const LightstickController = () => {
                         setSelectedTheme(theme);
                         if (!isPowerOn) setIsPowerOn(true);
                       }}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
-                        isSelected 
-                          ? "bg-white/[0.08] border-white/40 shadow-lg scale-[1.02]" 
-                          : "bg-white/[0.02] border-white/5 hover:border-white/20 hover:bg-white/[0.04]"
+                      className={`p-3 rounded-2xl border text-left transition-colors cursor-pointer flex items-center gap-3 ${
+                        isSelected
+                          ? "bg-amber-50/70 dark:bg-amber-400/10 border-amber-500"
+                          : "bg-[#FAF8F3] dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400"
                       }`}
                     >
-                      <span 
-                        className="w-7 h-7 rounded-full shrink-0 border border-white/30 shadow-md"
+                      <span
+                        className="w-6 h-6 rounded-full shrink-0 border border-black/10"
                         style={{ backgroundColor: theme.color }}
                       />
                       <div className="min-w-0">
-                        <span className="font-bold text-xs text-white truncate block">{theme.name}</span>
-                        <span className="text-[10px] text-white/50 truncate block">{theme.label}</span>
+                        <span className="font-bold text-xs truncate block">{theme.name}</span>
+                        <span className="text-[10px] text-zinc-500 truncate block">{theme.label}</span>
                       </div>
                     </button>
                   );
@@ -253,81 +200,70 @@ const LightstickController = () => {
               </div>
             </div>
 
-            {/* Light Effects Mode */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/5">
-                <div>
-                  <h3 className="text-sm font-black font-outfit uppercase tracking-wider text-white">
-                    Mode Efek Pencahayaan
-                  </h3>
-                  <p className="text-[11px] text-white/40">Sesuaikan ritme kedipan dengan tempo lagu</p>
-                </div>
-              </div>
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <h2 className="text-sm font-black font-outfit uppercase tracking-wider mb-1">
+                Mode Efek Cahaya
+              </h2>
+              <p className="text-xs text-zinc-500 mb-4">Atur ritme kedipan lightstick</p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {LIGHT_MODES.map((mode) => {
                   const isSelected = activeMode === mode.id;
-
+                  const ModeIcon = mode.Icon;
                   return (
                     <button
                       key={mode.id}
                       onClick={() => setActiveMode(mode.id)}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected 
-                          ? "bg-gradient-to-br from-pink-950/40 to-purple-950/40 border-pink-500 shadow-md shadow-pink-500/20" 
-                          : "bg-white/[0.02] border-white/5 hover:border-white/20 hover:bg-white/[0.04]"
+                      className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
+                        isSelected
+                          ? "bg-amber-50/70 dark:bg-amber-400/10 border-amber-500"
+                          : "bg-[#FAF8F3] dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-lg">{mode.icon}</span>
-                        <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                          isSelected ? "border-pink-500 bg-pink-500 text-white" : "border-white/30"
-                        }`} />
+                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-amber-500 shrink-0">
+                        <ModeIcon size={13} />
                       </div>
                       <div>
-                        <span className="font-bold text-xs text-white block">{mode.label}</span>
-                        <span className="text-[10px] text-white/40 line-clamp-1">{mode.desc}</span>
+                        <span className="font-bold text-xs block">{mode.label}</span>
+                        <span className="text-[10px] text-zinc-500 line-clamp-1">{mode.desc}</span>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Brightness Slider */}
-              <div className="mt-5 pt-4 border-t border-white/5 flex items-center gap-4">
-                <span className="text-xs font-mono text-white/60 shrink-0">Tingkat Kecerahan:</span>
-                <input 
+              <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-4">
+                <FaSun size={13} className="text-amber-500 shrink-0" />
+                <input
                   type="range"
-                  min="20"
-                  max="140"
+                  min="25"
+                  max="120"
                   value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))}
-                  className="w-full accent-pink-500 cursor-pointer"
+                  className="w-full accent-amber-500 cursor-pointer"
                 />
-                <span className="text-xs font-mono font-bold text-pink-400 w-12 text-right">
-                  {Math.round((brightness / 140) * 100)}%
+                <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 w-12 text-right">
+                  {Math.round((brightness / 120) * 100)}%
                 </span>
               </div>
             </div>
 
-            {/* Concert Cheering Shortcut Banner */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-950/40 via-purple-950/40 to-orange-950/40 border border-pink-500/30 flex items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-zinc-950 text-white flex items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-white block">Siap Nonton Konser?</span>
-                <span className="text-[11px] text-white/60">Buka panduan teriakan lirik lagu fans resmi</span>
+                <span className="text-xs font-bold block">Persiapan Konser?</span>
+                <span className="text-[11px] text-zinc-400">
+                  Pelajari teriakan lirik resmi lagu-lagu H5-Revolution
+                </span>
               </div>
               <Link
                 to="/fanchant"
-                className="px-3.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs uppercase tracking-wider shrink-0 transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-amber-400 text-zinc-950 font-black text-xs uppercase tracking-wider shrink-0"
               >
-                Lihat Fan Chant
+                Fan Chant Guide
               </Link>
             </div>
-
           </div>
-
         </div>
-
       </div>
     </div>
   );

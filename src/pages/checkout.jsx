@@ -1,72 +1,77 @@
-import React, { useState, useId } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { 
-  FaArrowLeft, 
-  FaShieldAlt, 
-  FaTruck, 
-  FaTicketAlt, 
-  FaCheckCircle, 
-  FaCreditCard, 
-  FaQrcode, 
-  FaUniversity, 
-  FaWallet, 
-  FaMapMarkerAlt, 
-  FaUser, 
-  FaPhone, 
-  FaShoppingBag, 
-  FaTrash, 
-  FaInfoCircle, 
-  FaChevronRight, 
+import {
+  FaArrowLeft,
+  FaShieldAlt,
+  FaTruck,
+  FaTicketAlt,
+  FaCheckCircle,
+  FaCreditCard,
+  FaQrcode,
+  FaUniversity,
+  FaWallet,
+  FaMapMarkerAlt,
+  FaUser,
+  FaPhone,
+  FaInfoCircle,
+  FaChevronRight,
   FaBoxOpen,
   FaCheck,
-  FaGift
+  FaBolt,
+  FaRocket,
+  FaLock,
+  FaTag,
+  FaClock,
 } from "react-icons/fa";
 import SEO from "../components/SEO";
 import { useCart } from "../contexts/CartContext";
+import { useAppData } from "../contexts/AppDataContext";
+import { PRODUCTS } from "../data/idolData";
+import { ProductThumb } from "../components/MerchArtwork";
 
 const COURIER_OPTIONS = [
   {
     id: "idol-priority",
     name: "Idol Express Priority",
-    service: "Next Day Delivery + Official Bubble Tube",
+    service: "Next Day Delivery + Hard Box Protection",
     etd: "1 - 2 Hari",
-    price: 8.00,
+    price: 8.0,
     badge: "RECOMMENDED",
-    icon: "⚡"
+    Icon: FaBolt,
   },
   {
     id: "sicepat-best",
     name: "SiCepat BEST",
-    service: "Layanan Kilat SiCepat",
+    service: "Layanan Kilat Nasional",
     etd: "1 Hari Kerja",
-    price: 10.00,
+    price: 10.0,
     badge: "FASTEST",
-    icon: "🚀"
+    Icon: FaRocket,
   },
   {
     id: "jnt-regular",
     name: "J&T Express Regular",
     service: "Standar Ekspedisi Nasional",
     etd: "2 - 3 Hari",
-    price: 5.00,
+    price: 5.0,
     badge: null,
-    icon: "📦"
+    Icon: FaBoxOpen,
   },
   {
     id: "jne-reg",
     name: "JNE Regular Safe",
-    service: "Asuransi Kerusakan Merch",
+    service: "Asuransi Kerusakan Merchandise",
     etd: "2 - 4 Hari",
-    price: 4.50,
+    price: 4.5,
     badge: null,
-    icon: "🛡️"
-  }
+    Icon: FaShieldAlt,
+  },
 ];
 
 const AVAILABLE_PROMOS = [
   { code: "H5REVOLUTION", discountPercent: 15, desc: "Diskon 15% Official Merchandise" },
-  { code: "IDOLFAN", discountFixed: 5.00, desc: "Potongan Langsung $5.00" },
-  { code: "FREESHIP", freeShipping: true, desc: "Gratis Ongkos Kirim" }
+  { code: "IDOLFAN", discountFixed: 5.0, desc: "Potongan Langsung $5.00" },
+  { code: "FREESHIP", freeShipping: true, desc: "Gratis Ongkos Kirim" },
 ];
 
 const PAYMENT_METHODS = [
@@ -77,7 +82,7 @@ const PAYMENT_METHODS = [
     category: "Instant QR",
     icon: FaQrcode,
     fee: 0,
-    tag: "INSTANT"
+    tag: "INSTANT",
   },
   {
     id: "bca_va",
@@ -85,8 +90,8 @@ const PAYMENT_METHODS = [
     desc: "Verifikasi Otomatis 24 Jam",
     category: "Virtual Account",
     icon: FaUniversity,
-    fee: 0.50,
-    tag: "AUTO CHECK"
+    fee: 0.5,
+    tag: "AUTO CHECK",
   },
   {
     id: "mandiri_va",
@@ -94,8 +99,8 @@ const PAYMENT_METHODS = [
     desc: "Transfer via Livin by Mandiri / ATM",
     category: "Virtual Account",
     icon: FaUniversity,
-    fee: 0.50,
-    tag: null
+    fee: 0.5,
+    tag: null,
   },
   {
     id: "credit_card",
@@ -103,8 +108,8 @@ const PAYMENT_METHODS = [
     desc: "Visa, Mastercard, JCB Secure",
     category: "Card Payment",
     icon: FaCreditCard,
-    fee: 1.00,
-    tag: "SECURE"
+    fee: 1.0,
+    tag: "SECURE",
   },
   {
     id: "idol_wallet",
@@ -113,74 +118,59 @@ const PAYMENT_METHODS = [
     category: "Fan Club",
     icon: FaWallet,
     fee: 0,
-    tag: "BONUS POINTS"
-  }
+    tag: "BONUS POINTS",
+  },
 ];
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems, cartTotal, removeFromCart } = useCart();
+  const { cartItems, cartTotal } = useCart();
+  const { defaultAddress, user, createOrder } = useAppData();
 
-  // Default backup sample items jika user membuka checkout langsung tanpa cart
   const [demoItems] = useState([
-    {
-      id: 1,
-      name: "H5-Revolution Official Lightstick v2",
-      price: "$45.00",
-      quantity: 1,
-      image: "https://placehold.co/400x400/180a36/ec4899?text=Lightstick",
-      variant: "Bluetooth Sync Stage Edition"
-    },
-    {
-      id: 2,
-      name: "'Shining Stars' 1st Full Album",
-      price: "$25.00",
-      quantity: 1,
-      image: "https://placehold.co/400x400/180a36/06b6d4?text=Album",
-      variant: "Special Photobook Edition"
-    }
+    { ...PRODUCTS[0], quantity: 1, variant: "Bluetooth Sync Stage Edition" },
+    { ...PRODUCTS[1], quantity: 1, variant: "Limited Photobook Edition" },
   ]);
 
   const activeItems = cartItems.length > 0 ? cartItems : demoItems;
   const isDemo = cartItems.length === 0;
 
-  // Form states
-  const [recipientName, setRecipientName] = useState("Reza Pratama");
-  const [phone, setPhone] = useState("081298765432");
-  const [email, setEmail] = useState("fan@h5revolution.id");
-  const [address, setAddress] = useState("Jl. Sudirman No. 45, Apartemen Senayan City Tower A Lt. 12");
-  const [city, setCity] = useState("Jakarta Pusat, DKI Jakarta");
-  const [postalCode, setPostalCode] = useState("10270");
-  const [courierNotes, setCourierNotes] = useState("Tolong packing double bubble wrap untuk photocard");
+  const [recipientName, setRecipientName] = useState(
+    defaultAddress?.recipientName || user?.name || "Reza Pratama"
+  );
+  const [phone, setPhone] = useState(defaultAddress?.phone || "081298765432");
+  const [email, setEmail] = useState(user?.email || "fan@h5revolution.id");
+  const [address, setAddress] = useState(
+    defaultAddress?.fullAddress || "Jl. Sudirman No. 45, Apartemen Senayan City Tower A Lt. 12"
+  );
+  const [city, setCity] = useState(defaultAddress?.city || "Jakarta Pusat, DKI Jakarta");
+  const [postalCode, setPostalCode] = useState(defaultAddress?.postalCode || "10270");
+  const [courierNotes, setCourierNotes] = useState(
+    defaultAddress?.notes || "Packing double bubble wrap untuk photocard"
+  );
 
-  // Selection states
   const [selectedCourier, setSelectedCourier] = useState(COURIER_OPTIONS[0]);
   const [selectedPayment, setSelectedPayment] = useState(PAYMENT_METHODS[0]);
 
-  // Voucher states
   const [voucherCodeInput, setVoucherCodeInput] = useState("H5REVOLUTION");
   const [appliedPromo, setAppliedPromo] = useState(AVAILABLE_PROMOS[0]);
   const [voucherError, setVoucherError] = useState("");
-  const [voucherSuccess, setVoucherSuccess] = useState("Voucher H5REVOLUTION berhasil digunakan!");
+  const [voucherSuccess, setVoucherSuccess] = useState("Voucher H5REVOLUTION berhasil digunakan.");
 
-  // Packaging protection option
   const [includeInsurance, setIncludeInsurance] = useState(true);
 
-  // Calculations
   const parsePrice = (priceStr) => {
     if (typeof priceStr === "number") return priceStr;
     const clean = priceStr.toString().replace(/[^0-9.-]+/g, "");
     return parseFloat(clean) || 0;
   };
 
-  const rawSubtotal = isDemo 
+  const rawSubtotal = isDemo
     ? demoItems.reduce((acc, item) => acc + parsePrice(item.price) * item.quantity, 0)
     : cartTotal;
 
-  // Shipping cost
   const shippingCost = appliedPromo?.freeShipping ? 0 : selectedCourier.price;
 
-  // Discount calculation
   let discountAmount = 0;
   if (appliedPromo) {
     if (appliedPromo.discountPercent) {
@@ -192,27 +182,24 @@ const Checkout = () => {
     }
   }
 
-  // Fees
-  const insuranceFee = includeInsurance ? 1.00 : 0;
+  const insuranceFee = includeInsurance ? 1.0 : 0;
   const paymentFee = selectedPayment.fee || 0;
-  const finalTotal = Math.max(0, rawSubtotal + shippingCost - (appliedPromo?.freeShipping ? 0 : discountAmount) + insuranceFee + paymentFee);
+  const finalTotal = Math.max(
+    0,
+    rawSubtotal + shippingCost - (appliedPromo?.freeShipping ? 0 : discountAmount) + insuranceFee + paymentFee
+  );
 
   const handleApplyVoucher = (codeToApply) => {
     const targetCode = (codeToApply || voucherCodeInput).trim().toUpperCase();
-    const found = AVAILABLE_PROPOS_FIND(targetCode);
-
+    const found = AVAILABLE_PROMOS.find((p) => p.code === targetCode);
     if (found) {
       setAppliedPromo(found);
-      setVoucherSuccess(`Voucher ${found.code} berhasil digunakan! (${found.desc})`);
+      setVoucherSuccess(`Voucher ${found.code} aktif (${found.desc})`);
       setVoucherError("");
     } else {
-      setVoucherError("Kode voucher tidak valid atau telah kedaluwarsa.");
+      setVoucherError("Kode voucher tidak valid atau sudah kedaluwarsa.");
       setVoucherSuccess("");
     }
-  };
-
-  const AVAILABLE_PROPOS_FIND = (code) => {
-    return AVAILABLE_PROMOS.find(p => p.code === code);
   };
 
   const handleProceedToPayment = (e) => {
@@ -234,293 +221,278 @@ const Checkout = () => {
         address,
         city,
         postalCode,
-        notes: courierNotes
+        notes: courierNotes,
       },
-      courier: selectedCourier,
-      paymentMethod: selectedPayment,
+      courier: {
+        id: selectedCourier.id,
+        name: selectedCourier.name,
+        etd: selectedCourier.etd,
+        price: selectedCourier.price,
+      },
+      paymentMethod: {
+        id: selectedPayment.id,
+        name: selectedPayment.name,
+        category: selectedPayment.category,
+        fee: selectedPayment.fee,
+      },
       pricing: {
         subtotal: rawSubtotal,
         shipping: shippingCost,
         discount: discountAmount,
         insurance: insuranceFee,
         paymentFee,
-        total: finalTotal
+        total: finalTotal,
       },
       appliedPromo: appliedPromo ? appliedPromo.code : null,
       status: "WAITING_PAYMENT",
       estimatedDelivery: selectedCourier.etd,
-      trackingNumber: `H5EX${Math.floor(1000000000 + Math.random() * 9000000000)}ID`
+      trackingNumber: `H5EX${Math.floor(1000000000 + Math.random() * 9000000000)}ID`,
     };
 
-    // Save to localStorage for persistence across pages
+    createOrder(newOrder);
     localStorage.setItem("h5-current-order", JSON.stringify(newOrder));
-    
-    // Also save in orders list history
-    try {
-      const existingHistory = JSON.parse(localStorage.getItem("h5-order-history") || "[]");
-      localStorage.setItem("h5-order-history", JSON.stringify([newOrder, ...existingHistory]));
-    } catch (err) {
-      console.error(err);
-    }
 
-    // Navigate to payment page
     navigate(`/order-payment/${orderId}`, { state: { order: newOrder } });
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0518] text-white pt-24 pb-20 font-inter relative overflow-hidden">
-      <SEO title="Checkout Official Merchandise" description="Selesaikan pesanan merchandise resmi H5-Revolution dengan aman dan cepat." />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0B0B10] text-zinc-900 dark:text-zinc-100 pt-24 pb-20 font-inter">
+      <SEO title="Checkout Official Merchandise" description="Selesaikan pesanan merchandise resmi H5-Revolution." />
 
-      {/* Ambient background glows */}
-      <div className="absolute top-10 left-1/4 w-[450px] h-[450px] bg-pink-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 right-10 w-[450px] h-[450px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Navigation Breadcrumb / Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-pink-900/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header & Stepper */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <Link 
-              to="/shop" 
-              className="w-9 h-9 rounded-md bg-white/5 border border-white/10 hover:border-pink-500/50 hover:bg-pink-500/10 flex items-center justify-center text-white/70 hover:text-pink-400 transition-all"
+            <Link
+              to="/shop"
+              className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500 flex items-center justify-center transition-colors"
             >
               <FaArrowLeft size={13} />
             </Link>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-pink-400 font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold">
                 OFFICIAL H5 STORE CHECKOUT
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl font-black font-outfit uppercase tracking-tight">
                 Selesaikan <span className="text-idol">Pesanan</span>
               </h1>
             </div>
           </div>
 
-          {/* Stepper Wizard Indicator */}
-          <div className="flex items-center gap-2 bg-[#120826] border border-pink-900/40 px-3 py-1.5 rounded-full text-xs self-start sm:self-auto">
-            <span className="text-white/40 font-mono">1. Keranjang</span>
-            <FaChevronRight size={10} className="text-white/20" />
-            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-orange-500 text-white font-black text-[11px] shadow-sm">
+          <div className="flex items-center gap-2 bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2 rounded-full text-xs self-start sm:self-auto">
+            <span className="text-zinc-400 font-mono">1. Keranjang</span>
+            <FaChevronRight size={9} className="text-zinc-400" />
+            <span className="px-2.5 py-0.5 rounded-full bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 font-black text-[11px]">
               2. Checkout
             </span>
-            <FaChevronRight size={10} className="text-white/20" />
-            <span className="text-white/40 font-mono">3. Pembayaran</span>
-            <FaChevronRight size={10} className="text-white/20" />
-            <span className="text-white/40 font-mono">4. Pengiriman</span>
+            <FaChevronRight size={9} className="text-zinc-400" />
+            <span className="text-zinc-400 font-mono">3. Pembayaran</span>
+            <FaChevronRight size={9} className="text-zinc-400" />
+            <span className="text-zinc-400 font-mono">4. Pengiriman</span>
           </div>
         </div>
 
-        {/* Demo banner if cart was empty */}
         {isDemo && (
-          <div className="mb-6 p-4 rounded-xl bg-pink-950/40 border border-pink-500/30 flex items-start gap-3 backdrop-blur-md">
-            <FaInfoCircle className="text-pink-400 shrink-0 mt-0.5" size={18} />
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-400/10 border border-amber-200 dark:border-amber-400/30 flex items-start gap-3">
+            <FaInfoCircle className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" size={16} />
             <div className="text-xs">
-              <p className="font-bold text-pink-200">Mode Simulasi Checkout Aktif</p>
-              <p className="text-pink-200/70 mt-0.5">
-                Keranjang belanja Anda saat ini kosong. Kami menampilkan contoh produk merchandise resmi agar Anda dapat menguji seluruh alur checkout hingga pengiriman paket.
+              <p className="font-bold text-amber-900 dark:text-amber-300">Mode Simulasi Checkout</p>
+              <p className="text-amber-800/80 dark:text-zinc-300 mt-0.5">
+                Keranjang Anda saat ini kosong, sehingga contoh item resmi ditampilkan agar Anda dapat menguji seluruh alur pembayaran hingga pelacakan kurir.
               </p>
             </div>
           </div>
         )}
 
-        {/* ─── Main Checkout Grid ──────────────────────────── */}
         <form onSubmit={handleProceedToPayment} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* LEFT COLUMN: Shipping Address, Courier, Payment Methods (7 Cols) */}
+          {/* LEFT COLUMN */}
           <div className="lg:col-span-7 space-y-6">
-
-            {/* Section 1: Data Pengiriman */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 text-pink-400 flex items-center justify-center">
+            {/* Shipping Address */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100 dark:border-zinc-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-400/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                     <FaMapMarkerAlt size={14} />
                   </div>
                   <div>
-                    <h2 className="text-base font-black font-outfit uppercase tracking-wider text-white">
+                    <h2 className="text-base font-black font-outfit uppercase tracking-wider">
                       Alamat Pengiriman
                     </h2>
-                    <p className="text-[11px] text-white/40">Tujuan pengiriman merchandise resmi Anda</p>
+                    <p className="text-xs text-zinc-500">Tujuan pengiriman merchandise resmi Anda</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
-                  VERIFIED ADDRESS
+                <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  VERIFIED
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
                     Nama Penerima
                   </label>
                   <div className="relative">
-                    <FaUser className="absolute left-3.5 top-3.5 text-white/30" size={12} />
-                    <input 
-                      type="text" 
+                    <FaUser className="absolute left-3.5 top-3.5 text-zinc-400" size={12} />
+                    <input
+                      type="text"
                       required
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
-                      placeholder="Nama Lengkap" 
-                      className="w-full bg-white/[0.04] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all"
+                      className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-xs focus:border-amber-500 outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
                     Nomor WhatsApp / HP
                   </label>
                   <div className="relative">
-                    <FaPhone className="absolute left-3.5 top-3.5 text-white/30" size={12} />
-                    <input 
-                      type="tel" 
+                    <FaPhone className="absolute left-3.5 top-3.5 text-zinc-400" size={12} />
+                    <input
+                      type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="0812xxxxxxx" 
-                      className="w-full bg-white/[0.04] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all font-mono"
+                      className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono focus:border-amber-500 outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
-                    Email Konfirmasi & Invoice
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+                    Email Konfirmasi &amp; Invoice
                   </label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="email@domain.com" 
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all"
+                    className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs focus:border-amber-500 outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
-                    Alamat Lengkap (Jalan, No. Rumah, RT/RW, Patokan)
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+                    Alamat Lengkap
                   </label>
-                  <textarea 
+                  <textarea
                     rows={2}
                     required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Nama jalan, gedung, nomor rumah..."
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-xl p-3 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all resize-none"
+                    className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 text-xs focus:border-amber-500 outline-none resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
-                    Kota / Kabupaten & Provinsi
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+                    Kota &amp; Provinsi
                   </label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Contoh: Jakarta Pusat, DKI Jakarta" 
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all"
+                    className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs focus:border-amber-500 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
                     Kode Pos
                   </label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="10270" 
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all font-mono"
+                    className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:border-amber-500 outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-1.5">
-                    Catatan untuk Kurir (Opsional)
+                  <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+                    Catatan Kurir (Opsional)
                   </label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={courierNotes}
                     onChange={(e) => setCourierNotes(e.target.value)}
-                    placeholder="Contoh: Tolong simpan di pos satpam jika tidak ada orang" 
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/30 focus:border-pink-500 focus:outline-none transition-all"
+                    className="w-full bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs focus:border-amber-500 outline-none"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Section 2: Pilihan Ekspedisi Pengiriman */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-400 flex items-center justify-center">
+            {/* Courier Selection */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100 dark:border-zinc-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-400/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                     <FaTruck size={14} />
                   </div>
                   <div>
-                    <h2 className="text-base font-black font-outfit uppercase tracking-wider text-white">
-                      Opsi Ekspedisi & Kurir
+                    <h2 className="text-base font-black font-outfit uppercase tracking-wider">
+                      Opsi Ekspedisi
                     </h2>
-                    <p className="text-[11px] text-white/40">Pilih kecepatan dan penanganan khusus merchandise</p>
+                    <p className="text-xs text-zinc-500">Pilih kecepatan pengiriman paket</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono text-pink-400">
-                  {COURIER_OPTIONS.length} Opsi Tersedia
-                </span>
+                <span className="text-[11px] font-mono text-zinc-500">{COURIER_OPTIONS.length} Opsi</span>
               </div>
 
               <div className="space-y-3">
                 {COURIER_OPTIONS.map((courier) => {
                   const isSelected = selectedCourier.id === courier.id;
+                  const CourierIcon = courier.Icon;
                   return (
-                    <div 
+                    <div
                       key={courier.id}
                       onClick={() => setSelectedCourier(courier)}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
-                        isSelected 
-                          ? "bg-gradient-to-r from-pink-950/40 to-purple-950/40 border-pink-500 shadow-md shadow-pink-500/10" 
-                          : "bg-white/[0.02] border-white/10 hover:border-white/20 hover:bg-white/[0.04]"
+                      className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
+                        isSelected
+                          ? "bg-amber-50/70 dark:bg-amber-400/10 border-amber-500"
+                          : "bg-[#FAF8F3] dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400"
                       }`}
                     >
                       <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-xl shrink-0 border border-white/5">
-                          {courier.icon}
+                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-zinc-800 flex items-center justify-center text-amber-600 dark:text-amber-400 border border-zinc-200 dark:border-zinc-700 shrink-0">
+                          <CourierIcon size={15} />
                         </div>
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs sm:text-sm text-white">{courier.name}</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-xs sm:text-sm">{courier.name}</span>
                             {courier.badge && (
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-400 font-extrabold border border-pink-500/30">
+                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-zinc-950 text-amber-400 font-bold">
                                 {courier.badge}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-white/50">{courier.service}</p>
-                          <span className="text-[10px] font-mono text-white/40 inline-flex items-center gap-1 mt-0.5">
-                            ⏱️ Estimasi: <strong className="text-white/80">{courier.etd}</strong>
+                          <p className="text-[11px] text-zinc-500">{courier.service}</p>
+                          <span className="text-[10px] font-mono text-zinc-500 inline-flex items-center gap-1 mt-0.5">
+                            <FaClock size={9} /> Estimasi: <strong className="text-zinc-800 dark:text-zinc-200">{courier.etd}</strong>
                           </span>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="font-mono font-black text-sm text-pink-400">
+                        <span className="font-mono font-black text-sm text-amber-600 dark:text-amber-400">
                           {appliedPromo?.freeShipping ? (
                             <span className="flex items-center gap-1.5 justify-end">
-                              <s className="text-white/30 text-xs">${courier.price.toFixed(2)}</s>
-                              <span className="text-emerald-400 text-xs">GRATIS</span>
+                              <s className="text-zinc-400 text-xs">${courier.price.toFixed(2)}</s>
+                              <span className="text-emerald-600 text-xs">GRATIS</span>
                             </span>
                           ) : (
                             `$${courier.price.toFixed(2)}`
                           )}
                         </span>
                         <div className="mt-1 flex justify-end">
-                          <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                            isSelected ? "border-pink-500 bg-pink-500 text-white" : "border-white/30"
-                          }`}>
+                          <div
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                              isSelected ? "border-amber-500 bg-amber-500 text-white" : "border-zinc-300 dark:border-zinc-600"
+                            }`}
+                          >
                             {isSelected && <FaCheck size={8} />}
                           </div>
                         </div>
@@ -530,40 +502,38 @@ const Checkout = () => {
                 })}
               </div>
 
-              {/* Extra Merchandise Packaging Protection */}
-              <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <input 
+              <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+                <label className="flex items-center gap-2.5 text-xs cursor-pointer">
+                  <input
                     type="checkbox"
-                    id="insurance"
                     checked={includeInsurance}
                     onChange={(e) => setIncludeInsurance(e.target.checked)}
-                    className="w-4 h-4 rounded accent-pink-500 cursor-pointer"
+                    className="w-4 h-4 rounded accent-amber-500 cursor-pointer"
                   />
-                  <label htmlFor="insurance" className="text-xs text-white/80 cursor-pointer">
-                    <span className="font-bold text-white">Idol Safe Armor™</span> (Garansi ganti baru jika rusak saat pengiriman + Hard Box)
-                  </label>
-                </div>
-                <span className="font-mono text-xs text-pink-400 font-bold">+$1.00</span>
+                  <span>
+                    <strong>Idol Safe Armor™</strong> (Asuransi &amp; Hard Box pelindung)
+                  </span>
+                </label>
+                <span className="font-mono text-xs text-amber-600 dark:text-amber-400 font-bold shrink-0">+$1.00</span>
               </div>
             </div>
 
-            {/* Section 3: Metode Pembayaran */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 text-pink-400 flex items-center justify-center">
+            {/* Payment Methods */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100 dark:border-zinc-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-400/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                     <FaCreditCard size={14} />
                   </div>
                   <div>
-                    <h2 className="text-base font-black font-outfit uppercase tracking-wider text-white">
+                    <h2 className="text-base font-black font-outfit uppercase tracking-wider">
                       Metode Pembayaran
                     </h2>
-                    <p className="text-[11px] text-white/40">Transaksi aman berlisensi resmi SSL 256-Bit</p>
+                    <p className="text-xs text-zinc-500">Transaksi terenkripsi SSL 256-Bit</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-mono">
-                  <FaShieldAlt size={11} /> 100% SECURE
+                <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">
+                  <FaShieldAlt size={11} /> SECURE
                 </div>
               </div>
 
@@ -571,110 +541,104 @@ const Checkout = () => {
                 {PAYMENT_METHODS.map((method) => {
                   const Icon = method.icon;
                   const isSelected = selectedPayment.id === method.id;
-
                   return (
-                    <div 
+                    <div
                       key={method.id}
                       onClick={() => setSelectedPayment(method)}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected 
-                          ? "bg-gradient-to-br from-pink-950/60 to-purple-950/60 border-pink-500 shadow-md shadow-pink-500/10" 
-                          : "bg-white/[0.02] border-white/10 hover:border-white/20 hover:bg-white/[0.04]"
+                      className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                          ? "bg-amber-50/70 dark:bg-amber-400/10 border-amber-500"
+                          : "bg-[#FAF8F3] dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400"
                       }`}
                     >
                       <div className="flex items-start justify-between mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-pink-400">
-                          <Icon size={16} />
+                        <div className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                          <Icon size={15} />
                         </div>
                         {method.tag && (
-                          <span className="text-[8px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+                          <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-500/30">
                             {method.tag}
                           </span>
                         )}
                       </div>
-
                       <div>
                         <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-xs text-white">{method.name}</h4>
-                          <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                            isSelected ? "border-pink-500 bg-pink-500 text-white" : "border-white/30"
-                          }`}>
+                          <h4 className="font-bold text-xs">{method.name}</h4>
+                          <div
+                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                              isSelected ? "border-amber-500 bg-amber-500 text-white" : "border-zinc-300"
+                            }`}
+                          >
                             {isSelected && <FaCheck size={7} />}
                           </div>
                         </div>
-                        <p className="text-[10px] text-white/50 mt-1 line-clamp-1">{method.desc}</p>
+                        <p className="text-[10px] text-zinc-500 mt-1 line-clamp-1">{method.desc}</p>
                       </div>
                     </div>
                   );
                 })}
               </div>
             </div>
-
           </div>
 
-          {/* RIGHT COLUMN: Order Summary & Price Breakdown (5 Cols) */}
-          <div className="lg:col-span-5 space-y-6">
-
-            {/* Order Items Review Card */}
-            <div className="p-6 rounded-2xl bg-[#120826]/90 border border-white/10 backdrop-blur-xl shadow-xl sticky top-28">
-              <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/5">
+          {/* RIGHT COLUMN */}
+          <div className="lg:col-span-5">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#14141C] border border-zinc-200 dark:border-zinc-800 shadow-sm lg:sticky lg:top-24">
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
-                  <FaBoxOpen className="text-pink-400" size={16} />
-                  <h3 className="text-sm font-black font-outfit uppercase tracking-wider text-white">
+                  <FaBoxOpen className="text-amber-500" size={15} />
+                  <h3 className="text-sm font-black font-outfit uppercase tracking-wider">
                     Ringkasan Item ({activeItems.length})
                   </h3>
                 </div>
-                <Link to="/shop" className="text-[10px] font-mono text-pink-400 hover:underline">
+                <Link to="/shop" className="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400 hover:underline">
                   + Tambah Item
                 </Link>
               </div>
 
-              {/* Items List */}
-              <div className="space-y-3 max-h-60 overflow-y-auto no-scrollbar pr-1 mb-5">
+              <div className="space-y-3 max-h-60 overflow-y-auto no-scrollbar mb-5">
                 {activeItems.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-pink-500/20 transition-all">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-14 h-14 rounded-lg object-cover bg-white/5 shrink-0 border border-white/10"
-                    />
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+                  >
+                    <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-zinc-200 dark:border-zinc-700">
+                      <ProductThumb item={item} className="w-full h-full object-cover" />
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-white truncate">{item.name}</h4>
-                      {item.variant && (
-                        <p className="text-[10px] text-pink-400/80 truncate">Varian: {item.variant}</p>
-                      )}
+                      <h4 className="text-xs font-bold truncate">{item.name}</h4>
+                      {item.variant && <p className="text-[10px] text-amber-600 dark:text-amber-400 truncate">{item.variant}</p>}
                       <div className="flex items-center justify-between mt-1">
-                        <span className="text-[11px] font-mono text-white/50">Qty: {item.quantity}</span>
-                        <span className="font-mono font-bold text-xs text-white">{item.price}</span>
+                        <span className="text-[11px] font-mono text-zinc-500">Qty: {item.quantity}</span>
+                        <span className="font-mono font-bold text-xs">{item.price}</span>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Voucher Code Input */}
-              <div className="mb-5 pb-5 border-b border-white/5">
-                <label className="block text-[11px] font-bold text-white/60 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <FaTicketAlt className="text-pink-400" size={11} /> Kode Promo / Voucher Fans
+              {/* Voucher */}
+              <div className="mb-5 pb-5 border-b border-zinc-100 dark:border-zinc-800">
+                <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <FaTicketAlt className="text-amber-500" size={11} /> Kode Promo Fans
                 </label>
                 <div className="flex gap-2">
-                  <input 
+                  <input
                     type="text"
                     value={voucherCodeInput}
                     onChange={(e) => setVoucherCodeInput(e.target.value.toUpperCase())}
-                    placeholder="Masukkan KODE VOUCHER"
-                    className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-white/30 uppercase focus:border-pink-500 focus:outline-none"
+                    placeholder="KODE VOUCHER"
+                    className="flex-1 bg-[#FAF8F3] dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2 text-xs font-mono uppercase focus:border-amber-500 outline-none"
                   />
-                  <button 
+                  <button
                     type="button"
                     onClick={() => handleApplyVoucher()}
-                    className="px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                    className="px-4 py-2 bg-zinc-950 dark:bg-amber-400 text-white dark:text-zinc-950 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
-                    Terapkan
+                    Pakai
                   </button>
                 </div>
 
-                {/* Available Quick Promo Badges */}
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {AVAILABLE_PROMOS.map((promo) => (
                     <button
@@ -684,99 +648,83 @@ const Checkout = () => {
                         setVoucherCodeInput(promo.code);
                         handleApplyVoucher(promo.code);
                       }}
-                      className={`text-[9px] font-mono px-2 py-1 rounded border transition-all ${
-                        appliedPromo?.code === promo.code 
-                          ? "bg-pink-500/20 border-pink-500 text-pink-300 font-bold" 
-                          : "bg-white/5 border-white/10 text-white/60 hover:text-white"
+                      className={`text-[10px] font-mono px-2.5 py-1 rounded-lg border flex items-center gap-1 transition-colors cursor-pointer ${
+                        appliedPromo?.code === promo.code
+                          ? "bg-amber-100 dark:bg-amber-400/20 border-amber-500 text-amber-900 dark:text-amber-300 font-bold"
+                          : "bg-[#FAF8F3] dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500"
                       }`}
                     >
-                      🏷️ {promo.code}
+                      <FaTag size={8} /> {promo.code}
                     </button>
                   ))}
                 </div>
 
                 {voucherSuccess && (
-                  <p className="text-[11px] text-emerald-400 mt-2 font-medium flex items-center gap-1">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1">
                     <FaCheckCircle size={10} /> {voucherSuccess}
                   </p>
                 )}
-                {voucherError && (
-                  <p className="text-[11px] text-red-400 mt-2 font-medium">
-                    ⚠️ {voucherError}
-                  </p>
-                )}
+                {voucherError && <p className="text-[11px] text-rose-600 mt-2 font-medium">{voucherError}</p>}
               </div>
 
-              {/* Price Calculation Breakdown */}
-              <div className="space-y-2.5 text-xs pb-5 border-b border-white/5">
-                <div className="flex justify-between text-white/60">
+              {/* Price Breakdown */}
+              <div className="space-y-2 text-xs pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                <div className="flex justify-between text-zinc-500">
                   <span>Subtotal Produk</span>
-                  <span className="font-mono text-white">${rawSubtotal.toFixed(2)}</span>
+                  <span className="font-mono font-bold text-zinc-900 dark:text-white">${rawSubtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-white/60">
-                  <span>Biaya Ongkos Kirim ({selectedCourier.name})</span>
-                  <span className="font-mono text-white">
-                    {appliedPromo?.freeShipping ? (
-                      <span className="text-emerald-400 font-bold">GRATIS</span>
-                    ) : (
-                      `$${selectedCourier.price.toFixed(2)}`
-                    )}
+                <div className="flex justify-between text-zinc-500">
+                  <span>Ongkos Kirim ({selectedCourier.name})</span>
+                  <span className="font-mono font-bold text-zinc-900 dark:text-white">
+                    {appliedPromo?.freeShipping ? "GRATIS" : `$${selectedCourier.price.toFixed(2)}`}
                   </span>
                 </div>
-
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-400 font-medium">
-                    <span>Diskon Voucher ({appliedPromo?.code})</span>
+                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span>Diskon ({appliedPromo?.code})</span>
                     <span className="font-mono">-${discountAmount.toFixed(2)}</span>
                   </div>
                 )}
-
                 {includeInsurance && (
-                  <div className="flex justify-between text-white/60">
-                    <span>Proteksi Idol Safe Armor™</span>
-                    <span className="font-mono text-white">+$1.00</span>
+                  <div className="flex justify-between text-zinc-500">
+                    <span>Idol Safe Armor™</span>
+                    <span className="font-mono text-zinc-900 dark:text-white">+$1.00</span>
                   </div>
                 )}
-
                 {paymentFee > 0 && (
-                  <div className="flex justify-between text-white/60">
-                    <span>Biaya Layanan Pembayaran</span>
-                    <span className="font-mono text-white">+${paymentFee.toFixed(2)}</span>
+                  <div className="flex justify-between text-zinc-500">
+                    <span>Biaya Layanan</span>
+                    <span className="font-mono text-zinc-900 dark:text-white">+${paymentFee.toFixed(2)}</span>
                   </div>
                 )}
               </div>
 
-              {/* Grand Total */}
               <div className="py-4 flex justify-between items-center">
                 <div>
-                  <span className="text-xs text-white/40 font-bold uppercase tracking-wider block">Total Tagihan</span>
-                  <span className="text-xs text-pink-400/70 font-mono">Termasuk Pajak & Packaging</span>
+                  <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider block">Total Tagihan</span>
+                  <span className="text-[11px] text-zinc-500 font-mono">Termasuk pajak resmi</span>
                 </div>
-                <span className="text-2xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-orange-400">
+                <span className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400">
                   ${finalTotal.toFixed(2)}
                 </span>
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-orange-500 hover:from-pink-600 hover:to-orange-600 text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                className="shimmer-btn w-full py-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-zinc-950 font-black text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Lanjut ke Pembayaran</span>
-                <FaChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                <FaChevronRight size={11} />
               </button>
 
-              <div className="mt-4 pt-3 flex items-center justify-center gap-3 text-[10px] text-white/40 font-mono uppercase tracking-widest text-center">
-                <span className="flex items-center gap-1">🔒 256-Bit SSL</span>
+              <div className="mt-4 flex items-center justify-center gap-3 text-[10px] text-zinc-400 font-mono uppercase">
+                <span className="flex items-center gap-1"><FaLock size={9} /> 256-Bit SSL</span>
                 <span>•</span>
-                <span className="flex items-center gap-1">🛡️ Official Guarantee</span>
+                <span className="flex items-center gap-1"><FaShieldAlt size={9} /> Official Guarantee</span>
               </div>
             </div>
-
           </div>
-
         </form>
-
       </div>
     </div>
   );
